@@ -85,7 +85,7 @@ code{background:var(--tag);padding:0 4px;border-radius:4px;font-size:13px}
     <span class="chip">闭卷 · 禁 AI</span>
     <span class="chip">期中是 60 分钟 / 200 分</span>
   </div>
-  <p class="note">范围判断：老师没公布范围。期中之后全是 LabVIEW（L9–L12、P5–P7），这是主体；PLC4（Drum + Math，P4）期中只考过 Drum 填表；期中的定义题便宜，顺手保底。</p>
+  <p class="note">范围判断：老师没公布范围。期中之后全是 LabVIEW（L9–L12、P5–P7），这是主体；PLC4（Drum + Math，P4）期中只考过 Drum 填表；期中的定义题便宜，顺手保底。11/30 的 AI 客座讲座也属于 LabVIEW 单元，记几个概念就行。</p>
 </header>
 
 <nav id="tabs">
@@ -93,6 +93,7 @@ code{background:var(--tag);padding:0 4px;border-radius:4px;font-size:13px}
   <button data-t="pj">P5 · P6 · P7</button>
   <button data-t="icon">图标速查</button>
   <button data-t="plc">PLC 保底</button>
+  <button data-t="ai">AI 讲座</button>
   <button data-t="quiz">模拟题</button>
 </nav>
 
@@ -343,6 +344,79 @@ code{background:var(--tag);padding:0 4px;border-radius:4px;font-size:13px}
 </div>
 </section>
 
+<!-- ================= AI guest lecture ================= -->
+<section class="pane" id="ai">
+<p class="note">11/30 客座讲座 “AI Agents that Control LabVIEW”（Arash Ahmadi，Canvas 的 LLM+LabView 文件夹）。它放在 LabVIEW 单元里，可能考一两道概念题。记下面这些就够了。</p>
+
+<h2>核心概念</h2>
+<div class="card">
+<ul>
+  <li>LLM 只是<b>预测下一个 token</b>，它是 planner，不是计算器；真正的测量靠工具</li>
+  <li><b>为什么 LabVIEW 对 LLM 难</b>：Python 是文本，模型能读能写；VI 是<b class="k">存成二进制文件的图</b>，模型打不开、没法输入、也不能粘贴进对话框。所以 agent 需要“眼睛”读框图，需要“手”放节点、连线、按 Run</li>
+  <li><b class="k">Agent = Model + Harness + Tools</b>。Model 是大脑（GPT、Claude、Gemini），负责决定下一步；Harness 是身体（Codex、Claude Code、Cursor），负责跑循环，有风险的操作先问人；Tools 是它能调用的东西（终端、编辑器、搜索、LabVIEW）</li>
+  <li>Agent 的循环：Goal → Think → Call a tool → Read the result，一直重复到完成</li>
+</ul>
+<div class="two">
+  <figure><img src="img/ai_why.jpg" alt=""><figcaption>Python 是文本，VI 是二进制的图</figcaption></figure>
+  <figure><img src="img/ai_agent.jpg" alt=""><figcaption>Model + Harness + Tools</figcaption></figure>
+</div>
+</div>
+
+<h2>让 agent 操作 LabVIEW 的 4 种方式</h2>
+<div class="card">
+<p class="note">从左到右越来越通用，但越来越不结构化。</p>
+<ul>
+  <li><b>1 NI Nigel AI</b>：LabVIEW 内置的助手。要付费的 Professional 版或 LabVIEW+，跑在 NI 云上；实验室的 <b>LabVIEW 2022 Q3 没有</b>，也不能换模型</li>
+  <li><b>2 MCP server</b>（讲者自己用的）：开源的 labview-mcp，免费，任何 harness、任何模型都能用，能建、跑、测 VI。缺点：社区项目不受 NI 支持，暂不支持 DAQ，会在你电脑上执行代码，每一步都要批准</li>
+  <li><b>3 Python 脚本</b>：通过 LabVIEW 的 <b class="k">ActiveX server（VI Server）</b>控制 VI，只需要 pywin32。适合扫参数测试。缺点：跑 VI 容易，<b>建 VI 很难</b>，看不到框图，只能在 Windows 上用</li>
+  <li><b>4 Computer use</b>：截屏，模型决定点哪儿，再动鼠标。什么程序都能用，但慢、贵、脆弱（接线端只有几个像素宽）。<b>最后才用</b></li>
+  <li><b class="k">MCP = Model Context Protocol</b>：把工具接入 AI agent 的开放标准，一个 server 可以给所有支持 MCP 的 harness 用</li>
+  <li>MCP 的链路：你（自然语言）→ Harness → MCP server（tool calls，JSON 格式）→ LabVIEW（COM calls，ActiveX + VI Scripting）→ 磁盘上普通的 .vi 文件</li>
+  <li>工具名：vi_create（建 VI）、vi_run（运行并读 indicator）、vi_test（跑测试表）、vi_dump（把框图读成数据）、vi_snapshot（截面板和框图）、vi_edit（修改，先备份）</li>
+  <li>设置时要在 LabVIEW 里打开：<b>Tools → Options → VI Server → 勾选 ActiveX</b></li>
+</ul>
+<div class="two">
+  <figure><img src="img/ai_4ways.jpg" alt=""><figcaption>4 种方式</figcaption></figure>
+  <figure><img src="img/ai_compare.jpg" alt=""><figcaption>对比表</figcaption></figure>
+  <figure><img src="img/ai_mcp.jpg" alt=""><figcaption>MCP 链路</figcaption></figure>
+  <figure><img src="img/ai_bd.jpg" alt=""><figcaption>Agent 搭出来的温控 VI，和 L11 / P6 一样：While Loop + 50 ms Wait + Case（False 分支比较 60 和 70）</figcaption></figure>
+</div>
+</div>
+
+<h2>怎么提需求 + 会出什么错</h2>
+<div class="card">
+<ul>
+  <li>像写实验手册一样写需求，分 3 部分：<b>Front Panel 上有什么、该怎么动作、怎么证明它对</b>（比如在 50、65、80 度各跑一次，给出 pass/fail 表）</li>
+  <li>3 个习惯：用面板上的<b>准确名字</b>；给<b>数字</b>，不给形容词；<b>一定要求测试</b></li>
+  <li>“看起来对的 VI 不够，要让 agent 证明它对。”Edit（只改两个常数）和 Rebuild（重建整个 VI）不是一回事</li>
+  <li><b>会出什么错</b>（这几条本身就是 LabVIEW 知识，可能考）：
+    <ul>
+      <li>名字是猜的：模型编出不存在的函数或接线端名。要先查名字</li>
+      <li>漏连线：LabVIEW 可能少一根线也不报错，要看图、数线</li>
+      <li><b class="k">能跑但结果错</b>：开关放在循环外面只会被读一次，只有测试能发现（和 stop 放在循环外是同一个 bug）</li>
+      <li>真实硬件：电机、加热器、DAQ 输出必须有人看着</li>
+      <li>你的文件：agent 会在你电脑上写代码、跑代码，要在副本上操作，每一步都批准</li>
+    </ul>
+  </li>
+</ul>
+<div class="two">
+  <figure><img src="img/ai_wrong.jpg" alt=""><figcaption>What can go wrong</figcaption></figure>
+  <figure><img src="img/ai_rules.jpg" alt=""><figcaption>课程规定</figcaption></figure>
+</div>
+</div>
+
+<h2>课程规定（syllabus）</h2>
+<div class="card">
+<ul>
+  <li>AI 可以当<b>学习辅助</b>：解释概念、排查错误、头脑风暴</li>
+  <li>除非 Dr. Sharif 允许，<b>不能用 AI 做</b>作业、LabVIEW VI、PLC 梯形图、项目代码或报告</li>
+  <li>交上去的东西必须自己能<b>解释、修改、现场演示</b>。<b class="k">Quiz 和考试禁止用 AI</b></li>
+  <li>可以：让它解释看不懂的 VI、给你写的 VI 写测试、用大白话解释 VI 为什么坏了、自己重建课上的例子再对比。不可以：让它替你搭要交的 VI、替你写报告</li>
+  <li>一句话：<b>Use the agent as a tutor and a test bench, not as a ghost writer.</b></li>
+</ul>
+</div>
+</section>
+
 <!-- ================= Quiz ================= -->
 <section class="pane" id="quiz">
 <p class="note">点题目看答案，标一下会没会。标记只存在这台设备上。</p>
@@ -395,6 +469,15 @@ const Q=[
 ["PLC scan cycle 的 4 个阶段？","读输入 → 执行程序 → 诊断/通信 → 输出扫描，然后重复。"],
 ["P4 步进电机：用了哪两个指令？角度怎么算？","Drum 指令负责 9 步输出序列，Math 指令算 ANGLE = CURRENT_STEP × 45。START 控制运行，RESET 回到第 0 步。"],
 ["满量程 5 V，最大偏差 0.10 V，非线性度是多少？","NL = 0.10/5 × 100 = 2% FS。"]
+]],
+["E AI 讲座",[
+["为什么 LLM 很难直接写 LabVIEW 程序，Python 却可以？","Python 是文本，模型能读、能写、能比较。VI 是存成二进制文件的图，模型打不开、没法输入、也不能粘贴。所以 agent 需要工具来读框图、放节点、连线、按 Run。"],
+["Agent 由哪三部分组成？各举一个例子。","Model（大脑，比如 GPT、Claude）、Harness（身体，负责跑循环、有风险的操作先问人，比如 Codex、Claude Code）、Tools（能调用的东西，比如终端、编辑器、LabVIEW）。"],
+["让 agent 操作 LabVIEW 有哪 4 种方式？讲者选了哪种，为什么？","NI Nigel AI、MCP server、Python 脚本（ActiveX）、Computer use。讲者选 MCP server：免费开源，能用实验室的 LabVIEW 2022 Q3，agent 能自己测试，每一步都有人批准。"],
+["MCP 是什么？它通过什么和 LabVIEW 通信？LabVIEW 里要打开哪个设置？","Model Context Protocol，把工具接入 AI agent 的开放标准。MCP server 通过 COM 调用 LabVIEW 的 ActiveX server（VI Server）。要打开 Tools → Options → VI Server → ActiveX。"],
+["为什么 Computer use 要放到最后才用？","慢（每次点击要几秒），贵（每一步都要发截图给模型），脆弱（接线端只有几个像素宽），而且运行时会占用你的屏幕。"],
+["“Runs, but wrong” 举的是什么例子？为什么只有测试才能发现？","开关放在 While Loop 外面，只会被读一次。VI 能运行，也不报错，但开关之后的变化都看不到，只有实际运行测试才能发现。"],
+["按课程规定，哪些 AI 用法可以，哪些不可以？","可以：解释概念或看不懂的 VI、排查错误、写测试用例、重建课上例子再对比。不可以：替你搭要交的 VI、写报告、写作业、梯形图或代码。Quiz 和考试完全禁止。交的东西必须自己能解释、修改、演示。"]
 ]]
 ];
 let S={};try{S=JSON.parse(localStorage.getItem('ece4433q')||'{}')}catch(e){}
