@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ECE4433 期末速记</title>
+<style>
+:root{
+  --bg:#f7f7f5; --card:#ffffff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e4e4e0;
+  --acc:#b3261e; --acc-soft:#fbeceb; --ok:#1b7f4a; --tag:#eef1f6; --tag-ink:#3a4a66;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141416; --card:#1d1d20; --ink:#ececee; --mute:#9a9aa2; --line:#2e2e33;
+    --acc:#ff7a6e; --acc-soft:#3a1f1d; --ok:#5fd394; --tag:#262a33; --tag-ink:#b7c3da;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141416; --card:#1d1d20; --ink:#ececee; --mute:#9a9aa2; --line:#2e2e33;
+  --acc:#ff7a6e; --acc-soft:#3a1f1d; --ok:#5fd394; --tag:#262a33; --tag-ink:#b7c3da;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
+header{padding:28px 0 8px}
+h1{font-size:22px;margin:0 0 6px}
+.info{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.chip{background:var(--tag);color:var(--tag-ink);border-radius:999px;padding:2px 10px;font-size:13px}
+.chip.hot{background:var(--acc-soft);color:var(--acc);font-weight:600}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;gap:4px;padding:8px 0;overflow-x:auto}
+nav button{border:0;background:none;color:var(--mute);font:inherit;font-weight:600;
+  padding:6px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--ink);color:var(--bg)}
+.pane{display:none}.pane.on{display:block}
+h2{font-size:18px;margin:28px 0 10px;padding-left:10px;border-left:4px solid var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.card h3{margin:0 0 8px;font-size:16px}
+.card h3 small{color:var(--mute);font-weight:400;font-size:12px;margin-left:6px}
+ul{margin:4px 0;padding-left:20px}
+li{margin:3px 0}
+b.k{color:var(--acc)}
+.trap{background:var(--acc-soft);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}
+.trap::before{content:"易错  ";font-weight:700;color:var(--acc)}
+figure{margin:10px 0 4px}
+figure img{width:100%;border-radius:8px;border:1px solid var(--line);display:block;background:#fff;cursor:zoom-in}
+figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+.tbl{overflow-x:auto}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0}
+summary{cursor:pointer;padding:10px 14px;list-style:none;display:flex;gap:8px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary .n{flex:none;color:var(--acc);font-weight:700;min-width:30px}
+summary .q{flex:1}
+summary .mk{flex:none;font-size:13px;color:var(--mute)}
+details[data-s="ok"] summary .mk::after{content:"✓ 会了";color:var(--ok)}
+details[data-s="no"] summary .mk::after{content:"✗ 再看";color:var(--acc)}
+.ans{padding:0 14px 12px 52px;border-top:1px dashed var(--line)}
+.ans p{margin:8px 0}
+.ans .btns{display:flex;gap:8px;margin-top:8px}
+.ans .btns button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:6px;padding:3px 10px;cursor:pointer}
+.score{font-size:13px;color:var(--mute);margin:6px 0 0}
+.note{font-size:13px;color:var(--mute)}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+#lb img{max-width:100%;max-height:100%;background:#fff;border-radius:6px}
+#lb.on{display:flex}
+code{background:var(--tag);padding:0 4px;border-radius:4px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>ECE 4433/5433 期末速记</h1>
+  <div class="info">
+    <span class="chip hot">12/7 周一 12:00</span>
+    <span class="chip">DEH 125 实验室</span>
+    <span class="chip">闭卷 · 禁 AI</span>
+    <span class="chip">期中是 60 分钟 / 200 分</span>
+  </div>
+  <p class="note">范围判断：老师没公布范围。期中之后全是 LabVIEW（L9–L12、P5–P7），这是主体；PLC4（Drum + Math，P4）期中只考过 Drum 填表；期中的定义题便宜，顺手保底。</p>
+</header>
+
+<nav id="tabs">
+  <button data-t="lv" class="on">LabVIEW 考点</button>
+  <button data-t="pj">P5 · P6 · P7</button>
+  <button data-t="icon">图标速查</button>
+  <button data-t="plc">PLC 保底</button>
+  <button data-t="quiz">模拟题</button>
+</nav>
+
+<!-- ================= LabVIEW ================= -->
+<section class="pane on" id="lv">
+
+<h2>题型推断</h2>
+<div class="card">
+<ul>
+  <li><b class="k">定义简答</b>（期中、Quiz 都是这样）：LabVIEW 全称、shift register、Array 和 Cluster 的区别、Event Structure</li>
+  <li><b class="k">在哪儿找</b>：某个函数在 Front Panel 还是 Block Diagram，在哪个面板路径下</li>
+  <li><b class="k">看图说输出</b>：给框图，问 LED 亮不亮、阶乘或余数等于几</li>
+  <li><b class="k">找 bug 并修</b>：Quiz 考过 “No END”，L12 课堂练习也是找 bug</li>
+  <li><b class="k">设计题</b>：照 P6/P7 的写法，用文字或画图写出 VI 怎么搭（老师说要 challenge，最可能出这类）</li>
+</ul>
+</div>
+
+<h2>L9 · LabVIEW 入门</h2>
+<div class="card">
+<ul>
+  <li>LabVIEW = <b class="k">Laboratory Virtual Instrument Engineering Workbench</b>，NI 公司的图形化编程平台</li>
+  <li>程序叫 <b class="k">VI</b>（Virtual Instrument），有两个窗口：<b>Front Panel</b> 是用户界面；<b>Block Diagram</b> 是图形化代码</li>
+  <li>在灰色的 Front Panel 上右键出 <b>Controls</b> 面板；在白色的 Block Diagram 上右键出 <b>Functions</b> 面板</li>
+  <li>运行有两种：<b>Run</b> 只跑一次；<b>Run Continuously</b> 反复运行</li>
+  <li>PLC 和 LabVIEW 的对比：PLC 是专用的、<b>deterministic</b>、用梯形图、耐用、适合安全关键场合；LabVIEW 是通用的、<b>non-deterministic</b>（要加模块才能做实时）、擅长数据分析和做界面</li>
+  <li><b>DAQ</b>（Data Acquisition）：测量电压、电流、温度等物理量的过程；课上用的硬件是 USB-621x</li>
+</ul>
+<div class="two">
+  <figure><img src="img/l9_fp_bd.jpg" alt=""><figcaption>两个窗口：Front Panel 和 Block Diagram</figcaption></figure>
+  <figure><img src="img/l9_run.jpg" alt=""><figcaption>第一个程序：String 常量接到 String 显示框，点 Run</figcaption></figure>
+</div>
+</div>
+
+<h2>L10 · 数值运算 + For Loop</h2>
+<div class="card">
+<ul>
+  <li><b class="k">Control</b> 是输入，<b class="k">Indicator</b> 是输出。在 Block Diagram 里，Control 的接线端在右边，Indicator 的在左边</li>
+  <li>Add、Subtract 这些函数都只有 x、y 两个输入，三个数要用两个函数串起来</li>
+  <li><b>For Loop</b> 只在 Block Diagram 里有。<b>N</b> 是循环次数，<b>i</b> 从 <b class="k">0</b> 开始</li>
+  <li><b class="k">Shift Register</b>（在循环边框上右键 → Add Shift Register）：把这一圈的结果传给下一圈。求和时初值是 0，阶乘时初值是 1</li>
+  <li>Increment（+1）把 i 变成 1…N</li>
+  <li>快捷键：<code>Ctrl+T</code> 两个窗口并排；<code>Ctrl+E</code> 在两个窗口之间切换</li>
+</ul>
+<div class="two">
+  <figure><img src="img/l10_ctrl_ind.jpg" alt=""><figcaption>Control 和 Indicator</figcaption></figure>
+  <figure><img src="img/l10_shiftreg.jpg" alt=""><figcaption>Sum of N：For Loop + Shift Register（初值 0）+ Increment</figcaption></figure>
+</div>
+</div>
+
+<h2>L11 · Array / Case / Cluster / Event</h2>
+<div class="card">
+<ul>
+  <li><b class="k">Array</b>：所有元素是同一种数据类型，索引从 0 开始。<b>Array Max &amp; Min</b> 输出 max/min 的值和 index</li>
+  <li>index 的线是蓝色的，因为它是整数（I32）。把 DBL 的 −50.2 显示成整数会变成 <b>−50</b></li>
+  <li><b class="k">Case Structure</b>：selector（Boolean、整数或 enum）决定执行哪个 case，<b>每次只执行一个</b>；可以设 Default case</li>
+  <li><b class="k">Cluster</b>：把<b>不同类型</b>的数据打包成一根线（比如姓名、年龄、是不是学生），用 <b>Unbundle</b> 拆开</li>
+  <li><b class="k">Event Structure</b>：响应 Front Panel 上的事件（Value Change、Mouse Leave 等），通常放在 While Loop 里才能反复响应</li>
+  <li>策略 1 是 Case + While + Wait 10 ms，叫 <b>polling</b>：每 10 ms 检查一次按钮。策略 2 用 Event：没有事件时程序在等，不占 CPU，也不需要 Wait</li>
+</ul>
+<div class="two">
+  <figure><img src="img/l11_index.jpg" alt=""><figcaption>Array Max &amp; Min，index 从 0 开始</figcaption></figure>
+  <figure><img src="img/l11_cluster.jpg" alt=""><figcaption>Cluster + Unbundle</figcaption></figure>
+  <figure><img src="img/l11_polling.jpg" alt=""><figcaption>策略 1：Case + While，每 10 ms polling 一次</figcaption></figure>
+  <figure><img src="img/l11_event.jpg" alt=""><figcaption>策略 2：Event Structure，stop 也做成一个事件分支</figcaption></figure>
+</div>
+</div>
+
+<h2>L12 · 动画风扇（Pict Ring + Quotient &amp; Remainder）</h2>
+<div class="card">
+<ul>
+  <li><b class="k">Pict Ring</b>（Controls → Modern → Ring &amp; Enum）：把<b>数字和图片对应起来</b>。把图片一张张加进去（Add Item After），再右键改成 <b>Indicator</b></li>
+  <li>Knob × 1000 接到 <b>Wait (ms)</b>：knob 设成 5，就每 5000 ms 转一圈</li>
+  <li><b class="k">Quotient &amp; Remainder</b>：<code>i</code> 接被除数，图片张数接除数，余数接 Ring，让帧号循环。4 张图时余数是 0 1 2 3 0 1…</li>
+  <li>课堂练习：代码有一个界面 bug，找出来并改掉（提示是要加一个函数）。答案见模拟题 B6</li>
+</ul>
+<div class="two">
+  <figure><img src="img/l12_ring.jpg" alt=""><figcaption>Pict Ring 在哪儿</figcaption></figure>
+  <figure><img src="img/l12_wait.jpg" alt=""><figcaption>Knob × 1000 → Wait (ms)</figcaption></figure>
+  <figure><img src="img/l12_qr.jpg" alt=""><figcaption>Quotient &amp; Remainder 的作用</figcaption></figure>
+  <figure><img src="img/l12_bug.jpg" alt=""><figcaption>课堂练习：找界面 bug</figcaption></figure>
+</div>
+</div>
+</section>
+
+<!-- ================= Projects ================= -->
+<section class="pane" id="pj">
+<p class="note">同学说看 P5–P7 就够了。每个项目先看老师的原图，再看你自己的程序截图（真实图标）。</p>
+
+<h2>P5 · 计算器 + 阶乘</h2>
+<div class="card">
+<h3>Design 1：三个数的加减乘除</h3>
+<ul>
+  <li>A、B、C 是 Numeric Control（DBL），4 个结果是 Numeric Indicator</li>
+  <li>每个结果用<b>两个</b>二输入函数：先算 A○B，结果接到第二个函数的 <b>x</b>，C 接 <b>y</b></li>
+  <li>减法和除法要注意顺序：(A−B)−C ≠ A−(B−C)；(A/B)/C ≠ A/(B/C)</li>
+</ul>
+<div class="trap">(A/B)/C 的 indicator 如果是 I32，1.25 会显示成 1。B 或 C 等于 0 时显示 Inf，0/0 显示 NaN</div>
+<figure><img src="img/my_p5_calc.jpg" alt=""><figcaption>你的 Design 1 程序框图</figcaption></figure>
+<h3 style="margin-top:14px">Design 2：用 For Loop 算 N!</h3>
+<ul>
+  <li>N 接到计数端 <b>N</b>；Shift Register 初值接常数 <b>1</b></li>
+  <li>每圈算 product × (i+1)，结果送回右边的 Shift Register</li>
+  <li>N=5 → 120；N=0 → 循环一次都不跑，输出初值 1（0! = 1 ✓）</li>
+</ul>
+<div class="trap">初值写成 0 的话结果永远是 0；不加 +1 的话第一圈乘的是 i=0</div>
+<figure><img src="img/my_p5_fact.jpg" alt=""><figcaption>你的 Design 2 程序框图</figcaption></figure>
+</div>
+
+<h2>P6 · 温控（Case Structure）</h2>
+<div class="card">
+<ul>
+  <li>Manual 按钮接 Case 的 <b>selector</b></li>
+  <li><b>True（手动）</b>：AC 按钮接 AC 灯，Heater 按钮接 Heater 灯，Manual 灯接 <b>True Constant</b></li>
+  <li><b>False（自动）</b>：温度 <b>&lt; 60</b>（Less?）开 Heater，温度 <b>&gt; 70</b>（Greater?）开 AC，Manual 灯接 <b>False Constant</b></li>
+  <li>Thermometer 右键 → <b>Change to Control</b>，才能拖动它模拟温度</li>
+</ul>
+<div class="trap">任何一个 case 里输出隧道没接线（空心 tunnel），VI 就不能运行。AC 和 Heater 接反了也是常见错误</div>
+<div class="two">
+  <figure><img src="img/my_p6_true.jpg" alt=""><figcaption>True case（手动）</figcaption></figure>
+  <figure><img src="img/my_p6_false.jpg" alt=""><figcaption>False case（自动）</figcaption></figure>
+</div>
+<figure><img src="img/p6s_1_1.jpg" alt=""><figcaption>自动模式：低于 60 开 Heater，60 到 70 都关，高于 70 开 AC</figcaption></figure>
+</div>
+
+<h2>P7 · 水位检测（比较函数）</h2>
+<div class="card">
+<ul>
+  <li>Knob 同时接 <b>Tank</b> 和 <b>Current Water Level</b></li>
+  <li>“more or equal than 8” 用 <b>Greater Or Equal?</b> 和常数 8；“Less than 2” 用 <b>Less?</b> 和常数 2</li>
+  <li>比较函数直接输出 Boolean，接 LED 就行，不需要 Case</li>
+  <li>While Loop + stop + <b>Wait (ms) 100</b>：每秒跑 10 圈，不会把 CPU 占满</li>
+</ul>
+<div class="trap">用 Greater? 的话，正好 8 时灯不亮。stop 放在循环外面就停不下来。开着 Run Continuously 时按 stop，VI 停下后马上又重启</div>
+<div class="two">
+  <figure><img src="img/l12_p7d1.jpg" alt=""><figcaption>老师的前面板原图</figcaption></figure>
+  <figure><img src="img/my_p7_d1.jpg" alt=""><figcaption>你的程序框图</figcaption></figure>
+</div>
+</div>
+
+<h2>P7 · 圆面积和周长（Event Structure）</h2>
+<div class="card">
+<ul>
+  <li>While Loop 里放一个 Event Structure，共 3 个事件分支（在边框上右键 → <b>Add Event Case</b>）：</li>
+  <li>① <b>"Start": Mouse Leave</b> → <b>One Button Dialog</b> 弹出提示（鼠标离开就触发，不用点击）</li>
+  <li>② <b>"OK Button": Value Change</b> → 面积 = π r²（Square、Multiply、Pi），周长 = 2π r</li>
+  <li>③ <b>"stop": Value Change</b> → stop 的值接到循环停止端</li>
+  <li>Event 的 timeout 不接线，表示一直等，不占 CPU</li>
+</ul>
+<div class="trap">OK 和 stop 的<b>接线端要放在各自的分支里面</b>。Latch 按钮只在被读到时复位，放在分支外面就只能点一次</div>
+<figure><img src="img/l12_p7d2.jpg" alt=""><figcaption>老师的题目原图</figcaption></figure>
+<div class="two">
+  <figure><img src="img/my_p7_start.jpg" alt=""><figcaption>① Start: Mouse Leave</figcaption></figure>
+  <figure><img src="img/my_p7_ok.jpg" alt=""><figcaption>② OK Button: Value Change</figcaption></figure>
+</div>
+<figure><img src="img/my_p7_stop.jpg" alt=""><figcaption>③ stop: Value Change</figcaption></figure>
+</div>
+</section>
+
+<!-- ================= Icons ================= -->
+<section class="pane" id="icon">
+<h2>Block Diagram 函数（右键 → Functions）</h2>
+<div class="card tbl">
+<table>
+<tr><th>名字</th><th>路径</th><th>用来</th></tr>
+<tr><td>While Loop</td><td>Programming → Structures</td><td>一直跑，直到 stop 为 True</td></tr>
+<tr><td>For Loop</td><td>Programming → Structures</td><td>跑 N 次（P5 阶乘）</td></tr>
+<tr><td>Case Structure</td><td>Programming → Structures</td><td>按 selector 选分支（P6）</td></tr>
+<tr><td>Event Structure</td><td>Programming → Structures</td><td>响应按钮或鼠标事件（P7）</td></tr>
+<tr><td>Shift Register</td><td>在循环边框上右键</td><td>把值传给下一圈</td></tr>
+<tr><td>Add / Subtract / Multiply / Divide</td><td>Programming → Numeric</td><td>两输入运算</td></tr>
+<tr><td>Increment (+1)、Square (x²)</td><td>Programming → Numeric</td><td>i+1；r²</td></tr>
+<tr><td>Quotient &amp; Remainder</td><td>Programming → Numeric</td><td>取余数，让帧号循环（L12）</td></tr>
+<tr><td>Numeric Constant</td><td>Numeric，或在接线端上右键 → Create → Constant</td><td>60、70、8、2、1000</td></tr>
+<tr><td>Pi</td><td>Numeric → Math &amp; Scientific Constants</td><td>π</td></tr>
+<tr><td>Greater? / Less? / Greater Or Equal?</td><td>Programming → Comparison</td><td>输出 Boolean 接 LED</td></tr>
+<tr><td>True / False Constant</td><td>Programming → Boolean</td><td>P6 的 Manual 灯</td></tr>
+<tr><td>And / Or / Not</td><td>Programming → Boolean</td><td>逻辑门（L10）</td></tr>
+<tr><td>Wait (ms)</td><td>Programming → Timing</td><td>控制每圈多久，降低 CPU 占用</td></tr>
+<tr><td>One Button Dialog</td><td>Programming → Dialog &amp; User Interface</td><td>弹窗（P7）</td></tr>
+<tr><td>String Constant</td><td>Programming → String</td><td>文字</td></tr>
+<tr><td>Array Max &amp; Min</td><td>Programming → Array</td><td>最大值、最小值和它们的 index</td></tr>
+<tr><td>Unbundle / Bundle</td><td>Programming → Cluster</td><td>拆开或打包 Cluster</td></tr>
+</table>
+</div>
+
+<h2>Front Panel 控件（右键 → Controls）</h2>
+<div class="card tbl">
+<table>
+<tr><th>名字</th><th>路径</th><th>项目</th></tr>
+<tr><td>Numeric Control / Indicator</td><td>Modern → Numeric</td><td>P5</td></tr>
+<tr><td>Knob、Tank、Thermometer</td><td>Modern → Numeric</td><td>P7、P6</td></tr>
+<tr><td>Push / OK / Stop Button、Round LED</td><td>Modern → Boolean</td><td>P6、P7</td></tr>
+<tr><td>String Indicator</td><td>String &amp; Path</td><td>L9</td></tr>
+<tr><td>Pict Ring</td><td>Modern → Ring &amp; Enum</td><td>L12</td></tr>
+<tr><td>Array、Cluster</td><td>Data Containers</td><td>L11</td></tr>
+</table>
+<p class="note">Indicator 和 Control 互换：右键 → Change to Control / Indicator。</p>
+</div>
+
+<h2>线的颜色 = 数据类型</h2>
+<div class="card tbl">
+<table>
+<tr><td><span class="sw" style="background:#f08a24"></span>橙色</td><td>浮点数 DBL</td></tr>
+<tr><td><span class="sw" style="background:#2453d8"></span>蓝色</td><td>整数 I32（i、N、index）</td></tr>
+<tr><td><span class="sw" style="background:#1b8a3a"></span>绿色</td><td>Boolean（按钮、LED、比较结果）</td></tr>
+<tr><td><span class="sw" style="background:#e04fb0"></span>粉色</td><td>String</td></tr>
+</table>
+<p class="note">蓝色常数接到橙色输入时出现的小红点是 coercion dot，表示自动转换了类型（P6 的 60/70）。</p>
+</div>
+</section>
+
+<!-- ================= PLC ================= -->
+<section class="pane" id="plc">
+<p class="note">期中考过的内容和 P4 的 Drum。只记下面这些。</p>
+
+<h2>PLC4 · Drum + Math（P4）</h2>
+<div class="card">
+<ul>
+  <li><b>Drum</b>：按步骤输出开关组合的 sequencer。机械 drum 只能按顺序走；电子 drum 可以从任意一步跳到任意一步</li>
+  <li>Drum 的设置项：time base、current step（DS）、elapsed time（TD）、completion flag、jog（直接跳到下一步）、new step（跳到指定的一步）、步数、输出</li>
+  <li>P4：9 步，每步转 45°，用 Math 指令算 <b class="k">ANGLE = STEP × 45</b>；START 控制运行，RESET 回到第 0 步</li>
+  <li>期中 Q10 就是 Drum 填表：第一步 5 s，之后每步加 5 s</li>
+</ul>
+</div>
+
+<h2>测量与误差</h2>
+<div class="card">
+<ul>
+  <li><b>Error</b> 是测量值和真值的差；<b>Uncertainty</b> 是对结果不确定，只知道一个范围</li>
+  <li><b>Random</b> 误差无规律、不可预测；<b>Deterministic/Systematic</b> 误差有固定原因，<b>靠 calibration 修正</b></li>
+  <li>Accuracy 是离真值多近，Precision 是几次测量之间多接近（靶图题）</li>
+  <li>%Error = 100 × (测量值 − 真值) / 真值。<b>先把单位统一</b>（期中给的真值是 80.78 °F = 27.1 °C）</li>
+  <li>Linear error 随被测量线性变化；Nonlinearity NL = 最大偏差 / 满量程 × 100%（0.10/5 → 2% FS）</li>
+  <li>Static 测量是不随时间变化的量，Dynamic 测量是随时间变化的量。测量系统分 Analog 和 Digital 两类</li>
+</ul>
+</div>
+
+<h2>PLC 基础</h2>
+<div class="card">
+<ul>
+  <li>PLC = Programmable Logic Controller。Scan cycle 4 步：<b>读输入 → 执行程序 → 诊断/通信 → 输出扫描</b></li>
+  <li>组成：Power supply、I/O modules、Processor、Programming device</li>
+  <li>I/O 不够用时加 I/O 模块，接到 CPU 的第二个 RS232 口</li>
+  <li>NOR：两个 <b>NC</b> 触点串联；XNOR 两个输入相同才输出 1。程序结尾要有 <b>END</b></li>
+  <li>接线安全：<b>不能把火线（hot）接到开关上</b>。C1 是输入公共端，Y1 是第一个输出</li>
+  <li>交通灯：ON-delay timer 用自己的 NC 触点复位，Compare 分出绿灯和黄灯，Counter 切换两条街</li>
+</ul>
+</div>
+</section>
+
+<!-- ================= Quiz ================= -->
+<section class="pane" id="quiz">
+<p class="note">点题目看答案，标一下会没会。标记只存在这台设备上。</p>
+<p class="score" id="score"></p>
+<div id="qlist"></div>
+</section>
+
+</div>
+<div id="lb"><img alt=""></div>
+
+<script>
+const Q=[
+["A 概念",[
+["LabVIEW 是什么的缩写？它的程序叫什么？","Laboratory Virtual Instrument Engineering Workbench。程序叫 VI（Virtual Instrument）。"],
+["VI 有哪两个窗口？各自的作用？怎么打开它们的面板？","Front Panel 是用户界面，在上面右键出 Controls 面板；Block Diagram 是图形化代码，右键出 Functions 面板。"],
+["Control 和 Indicator 的区别？怎么把 Thermometer 变成可以拖动的？","Control 是输入，Indicator 是输出。在 Thermometer 上右键 → Change to Control。"],
+["For Loop 和 While Loop 的区别？For Loop 在 Front Panel 还是 Block Diagram？","For Loop 跑固定 N 次，i 从 0 开始；While Loop 一直跑到停止条件为 True，至少跑一次。For Loop 只在 Block Diagram 里有。"],
+["什么是 Shift Register？为什么求和的初值是 0，阶乘的初值是 1？","Shift Register 把这一圈的值传给下一圈。0 是加法的单位元，1 是乘法的单位元。阶乘的初值如果是 0，结果永远是 0。"],
+["Array 和 Cluster 的区别？","Array 里的元素都是同一种类型，按 index（从 0 开始）访问。Cluster 把不同类型的数据打包成一根线，用 Unbundle 拆开。"],
+["Case Structure 怎么工作？什么是 Default case？","selector 的值决定执行哪个 case，每次只执行一个。selector 的值没有对应的 case 时，执行 Default case。"],
+["什么是 Event Structure？为什么要放在 While Loop 里？比 polling 好在哪？","Event Structure 响应 Front Panel 上的事件（Value Change、Mouse Leave 等）。它一次只处理一个事件，放在 While Loop 里才能反复响应。polling 要靠 Wait 每隔几 ms 检查一次；Event 在没事件时一直等，不占 CPU，也不需要 Wait。"],
+["Wait (ms) 有什么用？不加会怎样？","它控制每圈之间停多久。不加的话循环会全速空转，把一个 CPU 核占到 100%。"],
+["PLC 和 LabVIEW 各说两点不同。","PLC：专用于工业控制、deterministic、用梯形图、耐用、适合安全关键场合。LabVIEW：通用平台、non-deterministic、擅长数据采集分析和做界面、硬件兼容性广。"],
+["什么是 DAQ？","Data Acquisition，测量电压、电流、温度、压力、声音等物理量的过程。课上的硬件是 NI USB-621x。"],
+["线的颜色分别代表什么类型？","橙色是 DBL 浮点，蓝色是整数，绿色是 Boolean，粉色是 String。"]
+]],
+["B 看图 / 找错",[
+["P6 自动模式（< 60、> 70），温度分别是 50、65、80、70 时，哪个灯亮？","50 时 Heater 亮；65 时都不亮；80 时 AC 亮；70 时都不亮（> 70 不包括 70，用 ≥ 才会亮）。"],
+["P7 水位：把 Greater Or Equal? 换成 Greater?，knob 正好等于 8 时会怎样？","“≥ 8” 灯不亮，因为 8 > 8 是 False。标签写的是 “more or equal”，必须用 ≥。"],
+["stop 按钮的接线端放在 While Loop 外面会怎样？","循环开始前只读一次（False），之后按 stop 循环也看不到，程序停不下来。"],
+["已经有 While Loop 了，又开 Run Continuously，按 stop 会怎样？","循环结束、VI 停止后，Run Continuously 马上重新启动，看起来像停不下来。用普通 Run 就行。"],
+["P7 Design 2 里把 OK 按钮的接线端放在事件分支外面，会怎样？","OK 是 Latch 按钮，只有被读到时才复位。放在分支外面就不会复位，只能计算一次，不能重复。"],
+["L12 风扇代码（Knob × 1000 → Wait）有什么界面 bug？怎么改？","Knob 调得越大，等待越长，风扇反而越慢，和直觉相反；knob 为 0 时完全不等待。改法：加一个函数把关系反过来，比如用 Divide 算 1000/knob，或者用 Subtract 算 (10 − knob) × 100，让 knob 越大转得越快。（这是推断的答案，老师没公布。）"],
+["A=10、B=4、C=2，(A/B)/C 等于几？如果 indicator 是 I32 呢？如果 x、y 接反成 A/(B/C) 呢？","1.25。I32 会显示 1。A/(B/C) = 10/2 = 5，是错的。"],
+["P5 阶乘 N=5 输出几？N=0 呢？Shift Register 初值写成 0 呢？","N=5 输出 120（1·1·2·3·4·5）。N=0 循环不跑，输出初值 1。初值写成 0 的话结果永远是 0。"],
+["4 张图，i = 0…7，Quotient & Remainder 的余数依次是？","0 1 2 3 0 1 2 3，所以帧号会循环。"],
+["Case 里某个输出隧道是空心的，会怎样？","空心隧道表示有一个 case 没给这个输出接线，Run 箭头是断的，VI 不能运行。每个 case 都要接（或者设 Use Default If Unwired）。"]
+]],
+["C 设计题（写步骤）",[
+["设计 P6 温控 VI，写出 Front Panel 元件和两个 case 的内容。","Front Panel：3 个按钮（Manual、AC、Heater）、3 个 LED、Thermometer（改成 Control）。Manual 接 Case 的 selector。True case：AC 按钮接 AC 灯，Heater 按钮接 Heater 灯，True Constant 接 Manual 灯。False case：温度用 Less? 和 60 比较接 Heater 灯，用 Greater? 和 70 比较接 AC 灯，False Constant 接 Manual 灯。最后检查没有空心隧道。"],
+["设计“输入半径，点 OK 算面积和周长，可以反复算，点 stop 结束”的 VI。","While Loop 里放 Event Structure。分支 1：OK Button: Value Change，里面放 Radius、Square、Multiply、Pi 算面积和周长，OK 的接线端也放在这个分支里。分支 2：stop: Value Change，stop 接循环停止端。如果还要弹窗，加一个 Start: Mouse Leave 分支，放 One Button Dialog。"],
+["用 For Loop 求 1+2+…+N。","N 接计数端。Shift Register 初值接常数 0。循环里 i 接 Increment，再和左边 Shift Register 的值相加，结果送到右边的 Shift Register。循环外接 Indicator。"],
+["新题：车速超过 65 时亮警告灯，低于 40 时亮“太慢”灯，可以实时调。怎么搭？","Front Panel：Knob 或 Slide（车速）、两个 LED、stop。While Loop 里：速度接 Greater? 和 65 比较，接警告灯；接 Less? 和 40 比较，接“太慢”灯。加 Wait (ms) 100，stop 接停止端，用普通 Run。（照 P7 Design 1 的写法。）"],
+["动画风扇：Front Panel 和 Block Diagram 里各需要什么？","Front Panel：Pict Ring（改成 Indicator，按顺序放入图片）、Knob、Stop。Block Diagram：While Loop；i 和图片张数接 Quotient & Remainder，余数接 Ring；Knob 运算后接 Wait (ms) 控制转速；stop 接停止端。"]
+]],
+["D PLC 保底",[
+["NOR 门：写真值表，画梯形图。","00→1，01→0，10→0，11→0。梯形图：C1 和 C2 两个 NC 触点串联，接输出 Y。"],
+["真值 80.78 °F，测得 26.93、26.89、27.23、27.31、27.05 °C。是什么误差？测量值是多少？%Error 是多少？","Random error。平均值 27.082 °C。真值换算成 27.1 °C，%Error = 100 × (27.082 − 27.1)/27.1 ≈ −0.066%。"],
+["Calibration 修正的是哪类误差？相机看远处清楚、看近处模糊，是要 calibration 还是 random error？","Calibration 修正 deterministic（systematic）误差。相机这个例子是 deterministic，需要校准。"],
+["PLC scan cycle 的 4 个阶段？","读输入 → 执行程序 → 诊断/通信 → 输出扫描，然后重复。"],
+["P4 步进电机：用了哪两个指令？角度怎么算？","Drum 指令负责 9 步输出序列，Math 指令算 ANGLE = CURRENT_STEP × 45。START 控制运行，RESET 回到第 0 步。"],
+["满量程 5 V，最大偏差 0.10 V，非线性度是多少？","NL = 0.10/5 × 100 = 2% FS。"]
+]]
+];
+let S={};try{S=JSON.parse(localStorage.getItem('ece4433q')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('ece4433q',JSON.stringify(S))}catch(e){}};
+const box=document.getElementById('qlist');let html='';
+Q.forEach(([sec,qs],si)=>{html+=`<h2>${sec}</h2>`;qs.forEach(([q,a],qi)=>{const id=String.fromCharCode(65+si)+(qi+1);
+html+=`<details data-id="${id}" data-s="${S[id]||''}"><summary><span class="n">${id}</span><span class="q">${q}</span><span class="mk"></span></summary><div class="ans"><p>${a}</p><div class="btns"><button data-v="ok">✓ 会了</button><button data-v="no">✗ 再看</button></div></div></details>`})});
+box.innerHTML=html;
+const total=Q.reduce((n,s)=>n+s[1].length,0);
+const upd=()=>{const ok=Object.values(S).filter(v=>v==='ok').length,no=Object.values(S).filter(v=>v==='no').length;
+document.getElementById('score').textContent=`共 ${total} 题 · 会了 ${ok} · 再看 ${no}`};upd();
+box.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const d=b.closest('details');
+S[d.dataset.id]=b.dataset.v;d.dataset.s=b.dataset.v;save();upd();d.open=false});
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));
+try{localStorage.setItem('ece4433tab',b.dataset.t)}catch(e){}window.scrollTo(0,0)});
+try{const t=localStorage.getItem('ece4433tab');if(t){const b=document.querySelector(`nav button[data-t="${t}"]`);b&&b.click()}}catch(e){}
+const lb=document.getElementById('lb');
+document.addEventListener('click',e=>{if(e.target.matches('figure img')){lb.querySelector('img').src=e.target.src;lb.classList.add('on')}else if(e.target.closest('#lb'))lb.classList.remove('on')});
+</script>
+</body>
+</html>
