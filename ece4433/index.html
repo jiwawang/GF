@@ -85,7 +85,7 @@ code{background:var(--tag);padding:0 4px;border-radius:4px;font-size:13px}
     <span class="chip">闭卷 · 禁 AI</span>
     <span class="chip">期中是 60 分钟 / 200 分</span>
   </div>
-  <p class="note">范围判断：老师没公布范围。期中之后全是 LabVIEW（L9–L12、P5–P7），这是主体；PLC4（Drum + Math，P4）期中只考过 Drum 填表；期中的定义题便宜，顺手保底。11/30 的 AI 客座讲座也属于 LabVIEW 单元，记几个概念就行。</p>
+  <p class="note">范围：老师没在 Canvas 和 syllabus 里写期末考什么。下面的“LabVIEW 是主体”是我根据进度推断的（期中之后只讲了 LabVIEW L9–L12、P5–P7，外加两次 LLM 客座讲座）。老师课上说过要考 LLM 的课件，所以 <b>LLM 讲座</b>那一栏也是重点。PLC 部分期中考过，当保底。</p>
 </header>
 
 <nav id="tabs">
@@ -93,7 +93,7 @@ code{background:var(--tag);padding:0 4px;border-radius:4px;font-size:13px}
   <button data-t="pj">P5 · P6 · P7</button>
   <button data-t="icon">图标速查</button>
   <button data-t="plc">PLC 保底</button>
-  <button data-t="ai">AI 讲座</button>
+  <button data-t="ai">LLM 讲座</button>
   <button data-t="quiz">模拟题</button>
 </nav>
 
@@ -346,9 +346,100 @@ code{background:var(--tag);padding:0 4px;border-radius:4px;font-size:13px}
 
 <!-- ================= AI guest lecture ================= -->
 <section class="pane" id="ai">
-<p class="note">11/30 客座讲座 “AI Agents that Control LabVIEW”（Arash Ahmadi，Canvas 的 LLM+LabView 文件夹）。它放在 LabVIEW 单元里，可能考一两道概念题。记下面这些就够了。</p>
+<p class="note">两次客座讲座都是 Arash Ahmadi 讲的。第 1 讲 “LLMs for Measurement &amp; Automation”，第 2 讲（11/30）“AI Agents that Control LabVIEW”。课件每页都是图片，下面是我逐页看完整理的。</p>
 
-<h2>核心概念</h2>
+<h2>最可能考的（先背这块）</h2>
+<div class="card">
+<ul>
+  <li>LLM 是 <b class="k">next-token predictor</b>：P(x<sub>t</sub> | x<sub>&lt;t</sub>)，一次生成一个 token；<b>temperature τ</b> 控制随机性</li>
+  <li>LLM 看到的正弦波只是一串<b>文本 token</b>，没有电压、时间、频率的概念；数字被拆成碎片（3.14159 → '3' '.' '141' '59'），所以<b>直接在文本里算数不可靠</b></li>
+  <li>给模型测量数据的 4 种方式：Serialize as text、Summarize first、<b class="k">Let it call tools（实验室默认最佳）</b>、Time-series foundation models</li>
+  <li>分工：<b class="k">LLM 负责写和解释；PLC 和 LabVIEW 负责测量和控制</b>。实时控制、互锁（interlock）永远不交给 LLM</li>
+  <li>RC 低通：<b class="k">f<sub>c</sub> = 1/(2πRC)</b>，R = 1 kΩ、C = 100 nF 时 f<sub>c</sub> ≈ 1.59 kHz，增益 −3 dB（课件里唯一的计算，可能出计算题）</li>
+  <li>Agent = Model + Harness + Tools；MCP = Model Context Protocol；4 种操作 LabVIEW 的方式（见第 2 讲）</li>
+  <li>课程 AI 规定：当 tutor 和 test bench，不当 ghost writer；Quiz 和考试禁用</li>
+</ul>
+</div>
+
+<h2>第 1 讲 · LLM 怎么算（原理）</h2>
+<div class="card">
+<ul>
+  <li><b>Next-token</b>：P(x<sub>1</sub>…x<sub>T</sub>) = ∏ P(x<sub>t</sub> | x<sub>&lt;t</sub>)，x<sub>t</sub> ~ softmax(z<sub>t</sub>/τ)。聊天、写代码都是这个循环重复</li>
+  <li><b>Step 1 Tokenizer + Embedding</b>：文本切成 token，每个 token 查表变成向量 e<sub>i</sub>；再加上位置向量 h<sub>i</sub> = e<sub>i</sub> + p<sub>i</sub>，所以顺序有意义</li>
+  <li><b>Step 2 Attention</b>：softmax(QK<sup>T</sup>/√d<sub>k</sub>)V。Q = 我在找什么，K = 我包含什么，V = 我传出什么。<b>Causal mask</b> 遮住未来，每个新样本只能回看之前的</li>
+  <li><b>Step 3 堆叠 + 训练</b>：N 层（Multi-head attention → Add &amp; norm → Feed-forward → Add &amp; norm），最后 Linear + softmax 输出下一个 token 的概率。训练用 <b>cross-entropy</b> 损失，梯度下降 θ ← θ − η∇L，几万亿 token、几十亿参数</li>
+</ul>
+<div class="two">
+  <figure><img src="img/llm_token.jpg" alt=""><figcaption>Next-token predictor</figcaption></figure>
+  <figure><img src="img/llm_attn.jpg" alt=""><figcaption>Attention 公式和 causal mask</figcaption></figure>
+</div>
+</div>
+
+<h2>第 1 讲 · LLM 怎么看测量数据</h2>
+<div class="card">
+<ul>
+  <li>示波器看到 v(t) = A sin(2πft + φ)，按 f<sub>s</sub> 采样成 v[n]；发给模型的是 “0.00, 0.59, 0.95, …” 这样的文本；模型拿到的是一串 token，<b>不是波形</b></li>
+  <li><b>In-context learning</b>：给它几个周期，它能接着往下画。干净、周期性的数据才行；预测越远误差越大（相位、幅度漂移）；噪声、漂移、长记录很快超出文本能装的长度</li>
+  <li><b>4 种给数据的方式</b>：
+    <ul>
+      <li>1 Serialize as text：固定精度，写明单位和采样率。简单，但长记录很贵</li>
+      <li>2 Summarize first：只发 RMS、峰值、FFT 得到的频率。短、可靠，但丢细节</li>
+      <li>3 <b>Let it call tools</b>：LLM 写代码并运行（NumPy、FFT、拟合），数字保持精确，LLM 只负责规划和解释。<b>实验室默认最佳</b></li>
+      <li>4 Time-series foundation models：把数值缩放、量化成 bin 当 token 建模，例如 Chronos（Amazon）、TimesFM（Google）</li>
+    </ul>
+  </li>
+  <li><b>案例</b>：传感器心率是 80 BPM，模型却说 108 BPM（幻觉）。修法：看模型实际收到的 prompt；用带单位的字段发数据（heart_rate_bpm: 80）；模型说的每个数字都和原始数据核对</li>
+</ul>
+<div class="two">
+  <figure><img src="img/llm_sine.jpg" alt=""><figcaption>正弦波在模型眼里只是文本</figcaption></figure>
+  <figure><img src="img/llm_4ways.jpg" alt=""><figcaption>给模型数据的 4 种方式</figcaption></figure>
+  <figure><img src="img/llm_bpm.jpg" alt=""><figcaption>80 vs 108 BPM 案例</figcaption></figure>
+</div>
+</div>
+
+<h2>第 1 讲 · LLM 控制仪器 + 在系统里的位置</h2>
+<div class="card">
+<ul>
+  <li><b>Agent loop</b>：Plan → Write code → Call instrument → Read measurement → Check &amp; explain。LLM 是 <b>planner, not calculator</b>；用 <b>PyVISA</b> 控制信号源和示波器（SCPI 命令，如 FREQ 1000、MEAS:VPP?）</li>
+  <li><b>RC 低通例子</b>：H(jω) = 1/(1 + jωRC)，f<sub>c</sub> = 1/(2πRC) ≈ 1.59 kHz（1 kΩ、100 nF）。Agent 扫频 10 Hz–100 kHz，读示波器，用代码拟合 f<sub>c</sub>，结果 1.6 kHz，和理论差 1% 以内</li>
+  <li><b>和 PLC / LabVIEW 的关系</b>：
+    <ul>
+      <li>写自动化：从文字描述起草 PLC 程序（再在仿真里验证）、逐 rung 解释 PLC 程序或 LabVIEW VI、把测试计划转成 PyVISA/SCPI 脚本</li>
+      <li>理解数据：总结长日志、标出异常、推测原因（接地、混叠 aliasing、负载、传感器卡住）、起草实验报告</li>
+      <li><b>控制保持 deterministic</b>：实时控制由 PLC 或 LabVIEW 循环做，<b>永远不是 LLM</b>；互锁和限值写在控制器里，不写在 prompt 里；任何改动到达硬件前要人批准</li>
+    </ul>
+  </li>
+  <li><b>中间层：快速决策模型</b>（例如 Jev）：时间尺度 PLC scan 约 1 ms，决策模型约 100 ms，LLM agent 1–10 s。相机图像 → 决策模型输出 {"part":"defect","p":0.97} → p ≥ 0.95 就让 PLC 剔除（互锁仍然有效），否则交给人。<b>把模型的答案当成多一个传感器，PLC 说了算</b></li>
+</ul>
+<div class="two">
+  <figure><img src="img/llm_loop.jpg" alt=""><figcaption>Agent loop + PyVISA</figcaption></figure>
+  <figure><img src="img/llm_rc.jpg" alt=""><figcaption>RC 低通，f<sub>c</sub> ≈ 1.59 kHz</figcaption></figure>
+  <figure><img src="img/llm_fit.jpg" alt=""><figcaption>LLM 写和解释，PLC/LabVIEW 测量和控制</figcaption></figure>
+  <figure><img src="img/llm_decision.jpg" alt=""><figcaption>决策模型：PLC 有最终决定权</figcaption></figure>
+</div>
+</div>
+
+<h2>第 1 讲 · 5 个坑 + 8 条清单</h2>
+<div class="card">
+<ul>
+  <li><b>5 个坑</b>：
+    <ul>
+      <li>Hallucinated numbers：说出数据里没有的值，要和原始数据核对</li>
+      <li>Unit and scale errors：mV 和 V、ms 和 s、dB 和线性。每个字段都写单位</li>
+      <li>Tokenization of digits：数字被拆开，文本里算数不可靠</li>
+      <li>Context limits：1 MS/s 的采集数据太长，贴不进去。先总结或用工具</li>
+      <li>Unsafe commands：错误的设定值会损坏硬件。用白名单（allowlist）和代码里的硬限值</li>
+    </ul>
+  </li>
+  <li><b>清单</b>：明确给出单位、采样率、精度；让代码算（FFT、拟合、统计）；让它写代码，你自己运行和读结果；原始数据不进 prompt，只发总结；记录 prompt 和回答；每个数字和仪器核对；仪器限值写在软件里；碰硬件的操作要人批准</li>
+</ul>
+<div class="two">
+  <figure><img src="img/llm_pitfalls.jpg" alt=""><figcaption>5 个坑</figcaption></figure>
+  <figure><img src="img/llm_check.jpg" alt=""><figcaption>清单</figcaption></figure>
+</div>
+</div>
+
+<h2>第 2 讲 · AI Agent 操作 LabVIEW</h2>
 <div class="card">
 <ul>
   <li>LLM 只是<b>预测下一个 token</b>，它是 planner，不是计算器；真正的测量靠工具</li>
@@ -362,7 +453,7 @@ code{background:var(--tag);padding:0 4px;border-radius:4px;font-size:13px}
 </div>
 </div>
 
-<h2>让 agent 操作 LabVIEW 的 4 种方式</h2>
+<h2>第 2 讲 · 让 agent 操作 LabVIEW 的 4 种方式</h2>
 <div class="card">
 <p class="note">从左到右越来越通用，但越来越不结构化。</p>
 <ul>
@@ -383,7 +474,7 @@ code{background:var(--tag);padding:0 4px;border-radius:4px;font-size:13px}
 </div>
 </div>
 
-<h2>怎么提需求 + 会出什么错</h2>
+<h2>第 2 讲 · 怎么提需求 + 会出什么错</h2>
 <div class="card">
 <ul>
   <li>像写实验手册一样写需求，分 3 部分：<b>Front Panel 上有什么、该怎么动作、怎么证明它对</b>（比如在 50、65、80 度各跑一次，给出 pass/fail 表）</li>
@@ -405,7 +496,7 @@ code{background:var(--tag);padding:0 4px;border-radius:4px;font-size:13px}
 </div>
 </div>
 
-<h2>课程规定（syllabus）</h2>
+<h2>第 2 讲 · 课程规定（syllabus）</h2>
 <div class="card">
 <ul>
   <li>AI 可以当<b>学习辅助</b>：解释概念、排查错误、头脑风暴</li>
@@ -470,7 +561,22 @@ const Q=[
 ["P4 步进电机：用了哪两个指令？角度怎么算？","Drum 指令负责 9 步输出序列，Math 指令算 ANGLE = CURRENT_STEP × 45。START 控制运行，RESET 回到第 0 步。"],
 ["满量程 5 V，最大偏差 0.10 V，非线性度是多少？","NL = 0.10/5 × 100 = 2% FS。"]
 ]],
-["E AI 讲座",[
+["E LLM 讲座 1 · 原理与测量",[
+["LLM 本质上在做什么？temperature 控制什么？","预测下一个 token：P(x_t | x_&lt;t)，一次生成一个，x_t ~ softmax(z_t/τ)。temperature τ 控制随机性，τ 越大越随机。"],
+["为什么 LLM 直接在文本里做算术不可靠？","Tokenizer 把数字拆成任意碎片（3.14159 → '3' '.' '141' '59'），模型看不到数值本身，只看到碎片。"],
+["Attention 公式是什么？Q、K、V 分别是什么意思？causal mask 有什么用？","softmax(QK^T/√d_k)V。Q：我在找什么；K：我包含什么；V：我传出什么。Causal mask 遮住未来，每个位置只能看前面的 token。"],
+["LLM 是怎么训练的？","最小化 next-token 的 cross-entropy 损失 L = −(1/T)Σ log P(x_t|x_&lt;t)，用梯度下降 θ ← θ − η∇L 更新参数，在几万亿 token 上训练。"],
+["把正弦波数据发给 LLM，它“看到”的是什么？","一串文本 token，不是波形。它没有电压、时间、频率的概念，只看到文本里的模式。"],
+["In-context learning 预测正弦波，什么时候好用？有什么局限？","干净、周期性的数据好用。预测越远误差越大（相位和幅度漂移）；噪声、漂移、长记录会超出文本能装的长度。"],
+["把测量数据交给模型有哪 4 种方式？实验室默认用哪种，为什么？","Serialize as text、Summarize first（RMS、峰值、FFT 频率）、Let it call tools、Time-series foundation models（Chronos、TimesFM）。默认用 call tools：LLM 写代码跑 NumPy/FFT/拟合，数字保持精确，LLM 只规划和解释。"],
+["传感器是 80 BPM，模型说 108 BPM。这叫什么问题？怎么修？","幻觉（hallucinated number）。修法：看模型实际收到的 prompt；用带单位的字段发数据（heart_rate_bpm: 80）；每个数字都和原始数据核对。"],
+["R = 1 kΩ、C = 100 nF 的 RC 低通，截止频率是多少？那一点的增益是多少？","f_c = 1/(2πRC) = 1/(2π × 1000 × 100×10⁻⁹) ≈ 1592 Hz ≈ 1.59 kHz，增益 −3 dB。H(jω) = 1/(1 + jωRC)。"],
+["LLM 控制仪器的 agent loop 有哪几步？用什么库连仪器？","Plan → Write code → Call instrument → Read measurement → Check & explain，重复。用 PyVISA（发 SCPI 命令）。"],
+["在 PLC/LabVIEW 系统里，LLM 应该做什么、不应该做什么？","应该：写和解释（起草 PLC 程序、解释 VI、写测试脚本、总结日志、写报告）。不应该：做实时控制。控制必须 deterministic，由 PLC 或 LabVIEW 循环做；互锁和限值放在控制器里；改动碰硬件前要人批准。"],
+["相机缺陷检测里，决策模型和 PLC 怎么配合？","决策模型约 100 ms 给出带概率的结果，比如 {defect, p=0.97}；p ≥ 0.95 才让 PLC 剔除，否则交给人。模型的答案只当多一个传感器，PLC 有最终决定权，互锁照样有效。"],
+["用 LLM 处理测量数据的 5 个坑？","Hallucinated numbers、Unit and scale errors（mV/V、ms/s、dB/线性）、Tokenization of digits、Context limits（1 MS/s 数据太长）、Unsafe commands（错误设定值损坏硬件，要用 allowlist 和硬限值）。"]
+]],
+["F LLM 讲座 2 · AI Agent",[
 ["为什么 LLM 很难直接写 LabVIEW 程序，Python 却可以？","Python 是文本，模型能读、能写、能比较。VI 是存成二进制文件的图，模型打不开、没法输入、也不能粘贴。所以 agent 需要工具来读框图、放节点、连线、按 Run。"],
 ["Agent 由哪三部分组成？各举一个例子。","Model（大脑，比如 GPT、Claude）、Harness（身体，负责跑循环、有风险的操作先问人，比如 Codex、Claude Code）、Tools（能调用的东西，比如终端、编辑器、LabVIEW）。"],
 ["让 agent 操作 LabVIEW 有哪 4 种方式？讲者选了哪种，为什么？","NI Nigel AI、MCP server、Python 脚本（ActiveX）、Computer use。讲者选 MCP server：免费开源，能用实验室的 LabVIEW 2022 Q3，agent 能自己测试，每一步都有人批准。"],
