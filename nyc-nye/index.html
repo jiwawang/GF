@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>纽约跨年省钱方案</title>
+<meta name="description" content="从俄克拉荷马城（OKC）去纽约跨年 4 天的机票、青旅与省钱方案比较，价格为 2026-12-08 实时快照。">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface-2: #f1efe9;
+  --text: #1c1c1c;
+  --text-2: #5c5c5c;
+  --border: #e3e0d8;
+  --accent: #1b64be;
+  --accent-soft: #e6f0fc;
+  --warn-bg: #fff5e2;
+  --warn-line: #d28e05;
+  --bad: #b3261e;
+  --good: #0b7a1f;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121212;
+    --surface: #1c1c1c;
+    --surface-2: #252525;
+    --text: #efefef;
+    --text-2: #a6a6a6;
+    --border: #333333;
+    --accent: #6aabf1;
+    --accent-soft: #1a2a3f;
+    --warn-bg: #2d2412;
+    --warn-line: #d28e05;
+    --bad: #f28b82;
+    --good: #5fd17a;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121212;
+  --surface: #1c1c1c;
+  --surface-2: #252525;
+  --text: #efefef;
+  --text-2: #a6a6a6;
+  --border: #333333;
+  --accent: #6aabf1;
+  --accent-soft: #1a2a3f;
+  --warn-bg: #2d2412;
+  --warn-line: #d28e05;
+  --bad: #f28b82;
+  --good: #5fd17a;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+a.src { font-size: .78em; color: var(--text-2); white-space: nowrap; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+header.top {
+  padding-top: 40px; padding-bottom: 20px;
+}
+.eyebrow { font-size: .85rem; color: var(--text-2); letter-spacing: .02em; margin: 0 0 6px; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.25; margin: 0 0 12px; letter-spacing: -.01em; }
+h2 { font-size: 1.45rem; line-height: 1.35; margin: 56px 0 14px; padding-top: 8px; }
+h3 { font-size: 1.1rem; margin: 30px 0 10px; }
+p { margin: 0 0 14px; }
+ul, ol { padding-left: 1.3em; margin: 0 0 14px; }
+li { margin: 4px 0; }
+.muted { color: var(--text-2); }
+.small { font-size: .88rem; }
+nav.toc {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+nav.toc .wrap { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+nav.toc .wrap::-webkit-scrollbar { display: none; }
+nav.toc a {
+  flex: none; padding: 12px 10px; font-size: .9rem; color: var(--text-2); text-decoration: none; white-space: nowrap;
+}
+nav.toc a:hover { color: var(--text); }
+#theme {
+  margin-left: auto; flex: none; border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+  border-radius: 999px; padding: 4px 10px; font: inherit; font-size: .82rem; cursor: pointer;
+}
+.callout {
+  background: var(--warn-bg); border-left: 4px solid var(--warn-line);
+  padding: 12px 16px; border-radius: 8px; margin: 16px 0; font-size: .95rem;
+}
+.callout.info { background: var(--accent-soft); border-left-color: var(--accent); }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px; box-shadow: var(--shadow); margin: 16px 0;
+}
+.hero h2 { margin-top: 0; }
+.hero .big { font-size: clamp(1.15rem, 3.4vw, 1.35rem); font-weight: 650; line-height: 1.5; margin: 0 0 14px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+.stat { background: var(--surface-2); border-radius: 10px; padding: 12px; }
+.stat .k { font-size: .8rem; color: var(--text-2); }
+.stat .v { font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.stat .d { font-size: .78rem; color: var(--text-2); }
+.stat.total { background: var(--accent-soft); }
+@media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.table-wrap { overflow-x: auto; margin: 12px 0 6px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+table.wide { min-width: 640px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tr.hl td { background: var(--accent-soft); }
+tr.out td { color: var(--text-2); }
+.caption { font-size: .8rem; color: var(--text-2); margin: 4px 2px 14px; }
+.tag { display: inline-block; font-size: .72rem; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-2); white-space: nowrap; vertical-align: 1px; }
+.tag.live { border-color: var(--good); color: var(--good); }
+.tag.est { border-color: var(--warn-line); color: var(--warn-line); }
+.tag.no { border-color: var(--bad); color: var(--bad); }
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 720px) { .plans { grid-template-columns: 1fr; } }
+.plan { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.plan.pick { border: 2px solid var(--accent); }
+.plan h4 { margin: 0 0 4px; font-size: 1rem; }
+.plan .price { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.plan ul { font-size: .9rem; margin-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin: 14px 0; }
+details summary { cursor: pointer; font-weight: 600; }
+details[open] summary { margin-bottom: 8px; }
+/* chart */
+.chart { margin: 8px 0 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; color: var(--text-2); margin-bottom: 10px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+.row { display: grid; grid-template-columns: 170px 1fr; gap: 10px; align-items: center; margin: 8px 0; }
+.row .lab { font-size: .85rem; line-height: 1.35; }
+.row .lab b { display: block; font-weight: 600; }
+.row .lab span { color: var(--text-2); font-size: .78rem; }
+.track { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.seg { height: 22px; min-width: 3px; background: var(--c); cursor: default; outline: none; }
+.seg:first-child { border-radius: 4px 0 0 4px; }
+.seg:last-of-type { border-radius: 0 4px 4px 0; }
+.seg:hover, .seg:focus-visible { filter: brightness(1.1); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--text-2); }
+.tot { margin-left: 8px; font-size: .85rem; font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .row { grid-template-columns: 1fr; gap: 2px; margin: 12px 0; }
+}
+#tip {
+  position: fixed; z-index: 50; pointer-events: none; opacity: 0; transition: opacity .1s;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 10px; font-size: .82rem; box-shadow: 0 4px 16px rgba(0,0,0,.15); max-width: 240px;
+}
+#tip.on { opacity: 1; }
+ol.steps { counter-reset: s; list-style: none; padding: 0; }
+ol.steps > li { counter-increment: s; position: relative; padding: 12px 14px 12px 50px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: .85rem; display: grid; place-items: center; }
+:root[data-theme="dark"] ol.steps > li::before { color: #121212; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) ol.steps > li::before { color: #121212; } }
+footer { margin: 64px 0 40px; padding-top: 16px; border-top: 1px solid var(--border); font-size: .82rem; color: var(--text-2); }
+</style>
+</head>
+<body>
+
+<header class="top wrap">
+  <p class="eyebrow">2026.12.29 – 2027.1.1 · OKC ⇄ 纽约 · 价格快照 2026-12-08</p>
+  <h1>纽约跨年省钱方案</h1>
+  <p class="muted">比较了 Hi New York 和十几家纽约青旅，以及从 OKC、Tulsa、达拉斯直飞和绕道 16 个中转城市的机票。下面的推荐已按"<strong>12/26 之后出发只能走 OKC 机场</strong>"重新排序。</p>
+</header>
+
+<nav class="toc" aria-label="目录">
+  <div class="wrap">
+    <a href="#verdict">结论</a>
+    <a href="#compare">方案对比</a>
+    <a href="#flights">机票</a>
+    <a href="#hi">Hi New York</a>
+    <a href="#hostels">其他住宿</a>
+    <a href="#cityb">城市 B</a>
+    <a href="#save">还能省哪</a>
+    <a href="#onground">落地省钱</a>
+    <a href="#todo">预订清单</a>
+    <button id="theme" type="button" aria-label="切换深浅色">◐ 主题</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="verdict">
+  <div class="card hero">
+    <h2>结论：3 晚 Hi New York + AA 往返，约 $1,053</h2>
+    <p class="big">12/29（周二）07:00 从 OKC 直飞 LGA，1/1（周五）09:30 从 EWR 飞回；住 Hi New York 3 晚（12/29、12/30、12/31）女生或男生 10 人间。</p>
+    <div class="stats">
+      <div class="stat"><div class="k">机票 · AA Basic</div><div class="v">$479</div><div class="d">含 1 件随身行李</div></div>
+      <div class="stat"><div class="k">住宿 · HI 会员价</div><div class="v">$511</div><div class="d">3 晚 $491.40 + 年费 $20</div></div>
+      <div class="stat"><div class="k">交通</div><div class="v">$63</div><div class="d">OKC 往返约 $40 + 纽约机场 $23</div></div>
+      <div class="stat total"><div class="k">合计（不含吃喝）</div><div class="v">≈ $1,053</div><div class="d">吃喝 4 天再加 $140–200</div></div>
+    </div>
+    <ul>
+      <li><strong>为什么是它：</strong>从 OKC 出发，<strong>1/1 返程的票比 1/2 返程便宜 $175 以上</strong>（$479 对 $654–731，后者正处于 60 天最高点）。少住一晚，还能再省约 $155 的床位钱。</li>
+      <li><strong>日程是 4 个日历日：</strong>12/29 中午到纽约，12/30、12/31 玩两整天，跨年夜在中央公园看烟花，1/1 上午动身回家（16:35 到 OKC）。</li>
+      <li><strong>代价：</strong>跨年夜后大约 06:45 就要从青旅出发去 EWR（1 号线到 Penn Station，换 NJ Transit），只睡 5 小时左右。下单前可以在 Google Flights 看看 1/1 下午返程贵多少。</li>
+      <li><strong>想住满 4 晚：</strong>Southwest 12/29–1/2 往返 $654（含随身行李），合计约 $1,366。比推荐方案多 $313，多换来一个完整的 1/1。</li>
+    </ul>
+  </div>
+  <div class="callout">
+    <strong>出发机场的前提：</strong>我把"超过 11.26 出发只能走 OKC"理解为 <strong>12/26 之后出发</strong>。所有候选日期都在 12/26 之后，所以 Tulsa 和达拉斯方案都从推荐里拿掉了（原数据放在<a href="#excluded">对比区底部</a>）。如果我理解错了，告诉我。
+  </div>
+</section>
+
+<section id="compare">
+  <h2>六个 OKC 出发方案，按总价排序</h2>
+  <p>所有方案都包含跨年夜，住宿都按 Hi New York 10 人间会员价计（加 $20 年费）。地面交通按"开车或朋友送到 OKC 约 $40"算；全程坐 Uber 往返约 $78，各方案再加约 $38。</p>
+
+  <div class="chart" id="chart" role="img" aria-label="六个方案的总价堆叠条形图，按机票、住宿、交通拆分；下方表格有完整数字。">
+    <div class="legend">
+      <span style="--c: var(--series-1)">机票</span>
+      <span style="--c: var(--series-2)">住宿</span>
+      <span style="--c: var(--series-3)">交通（OKC 往返 + 纽约/费城地面）</span>
+    </div>
+    <div id="rows"></div>
+  </div>
+  <p class="caption">单位：美元，不含吃喝。机票与住宿是 2026-12-08 的实时报价，交通为估算。悬停或点按色块可看明细。</p>
+
+  <div class="table-wrap">
+    <table class="wide">
+      <thead><tr><th>方案</th><th>日期（纽约晚数）</th><th>机票</th><th class="num">住宿</th><th class="num">交通</th><th class="num">合计</th><th>主要代价</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td><strong>① 推荐</strong></td><td>12/29→1/1（3 晚）</td><td>AA Basic $479：OKC 07:00 直飞 LGA 11:30；1/1 EWR 09:30 经 CLT，16:35 到 OKC</td><td class="num">$511</td><td class="num">$63</td><td class="num"><strong>$1,053</strong></td><td>1/1 一早赶飞机；Basic 舱不能改签</td></tr>
+        <tr><td>② 跨年当天到</td><td>12/31→1/4（4 晚）</td><td>United $520：OKC 07:00 经 IAH，14:10 到 EWR</td><td class="num">$578</td><td class="num">$81</td><td class="num">$1,179</td><td>航班一延误就错过跨年；United Basic 多半不含随身行李</td></tr>
+        <tr><td>③ 红眼飞费城</td><td>12/30→1/3（4 晚）</td><td>Frontier $150 + 随身行李约 $80（OKC 20:29 经丹佛，05:11 到 PHL）；1/3 PHL→OKC Southwest $299</td><td class="num">$639</td><td class="num">$90</td><td class="num">$1,258</td><td>冬天在丹佛过夜转机；红眼航班；分开出票</td></tr>
+        <tr><td>④ 费城进、纽约出</td><td>12/29→1/2（4 晚）</td><td>OKC→PHL AA $269 + 1/2 纽约→OKC AA $318（转两次，约 13 小时）</td><td class="num">$666</td><td class="num">$74</td><td class="num">$1,327</td><td>12/29 晚上 20:12 才到 Penn Station；回程很长</td></tr>
+        <tr><td>⑤ 稳妥 4 晚</td><td>12/29→1/2（4 晚）</td><td>Southwest $654（经 DEN 或 MDW 到 LGA）</td><td class="num">$666</td><td class="num">$46</td><td class="num">$1,366</td><td>贵，但含随身行李、免改签费</td></tr>
+        <tr><td>⑥ 住 5 晚</td><td>12/27→1/1（5 晚）</td><td>AA 或 Delta 直飞 $665</td><td class="num">$797</td><td class="num">$46</td><td class="num">$1,508</td><td>最贵；United Basic $544 可降到约 $1,404</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">机票来源：<a href="https://www.kayak.com/flights/OKC-NYC/2026-12-29/2027-01-01?sort=price_a">Kayak OKC 12/29–1/1</a> · <a href="https://www.google.com/travel/flights?q=Flights%20to%20NYC%20from%20OKC%20on%202026-12-31%20through%202027-01-04&curr=USD&hl=en&gl=us">Google Flights 12/31–1/4</a> · <a href="https://www.google.com/travel/flights?q=Flights%20to%20New%20York%20from%20OKC%20on%202026-12-29%20through%202027-01-02&curr=USD&hl=en&gl=us">Google Flights 12/29–1/2</a> · <a href="https://www.google.com/travel/flights?q=one%20way%20flights%20from%20OKC%20to%20PHL%20on%202026-12-29&curr=USD&hl=en&gl=us">OKC→PHL</a>；住宿来源：Hi New York 官方预订引擎。</p>
+
+  <details id="excluded">
+    <summary>已排除：Tulsa 和达拉斯出发（12/26 后无法去这两个机场）</summary>
+    <p class="small">如果之后又能去 Tulsa，它是 4 晚方案里最便宜的：TUL 12/29–1/2 AA $462–506，Tulsa 的 1/2 返程不像 OKC 那样涨价。</p>
+    <div class="table-wrap"><table class="wide">
+      <thead><tr><th>出发地</th><th>窗口</th><th>机票（含随身行李）</th><th class="num">机票 + 去机场</th><th>备注</th></tr></thead>
+      <tbody>
+        <tr class="out"><td>TUL</td><td>12/29–1/2</td><td>AA $462（经 CLT 到 EWR）/ $506（去程 13:57 直飞 LGA）</td><td class="num">≈ $557–601</td><td>开车 2 小时，停车 $9/天</td></tr>
+        <tr class="out"><td>TUL</td><td>12/31–1/4</td><td>AA $379</td><td class="num">≈ $460–490</td><td>06:44 起飞，凌晨出门</td></tr>
+        <tr class="out"><td>DFW</td><td>12/29–1/2</td><td>AA 直飞 $504（18:04 起飞，22:26 到 LGA）</td><td class="num">≈ $562–599</td><td>巴士或 Heartland Flyer 单程 4 小时以上</td></tr>
+        <tr class="out"><td>DAL</td><td>12/29–1/2</td><td>Southwest $673</td><td class="num">≈ $762</td><td>不比 OKC 便宜</td></tr>
+      </tbody>
+    </table></div>
+  </details>
+</section>
+
+<section id="flights">
+  <h2>机票：返程日期决定一切</h2>
+
+  <h3>OKC 出发的实时往返价</h3>
+  <div class="table-wrap"><table class="wide">
+    <thead><tr><th>往返窗口</th><th class="num">最低价</th><th>最低价那张票</th><th class="num">含随身行李最低</th><th>60 天价格位置</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td><strong>12/29–1/1</strong></td><td class="num">$430</td><td>United Basic，经 ORD 到 EWR（不含随身行李）</td><td class="num"><strong>$479</strong> AA Basic</td><td>$385–489 区间中段</td></tr>
+      <tr><td>12/28–1/1</td><td class="num">$459</td><td>United Basic，17:59 起飞，<strong>次日 00:59</strong> 到 EWR</td><td class="num">$627 AA 经 CLT</td><td>$359–517，12/7 曾是 $419</td></tr>
+      <tr><td>12/31–1/4</td><td class="num">$470</td><td>United 13:38 起飞，20:49 到 EWR；07:00 那班 $520</td><td class="num">未取得</td><td>$359–482</td></tr>
+      <tr><td>12/30–1/1</td><td class="num">$489</td><td>United 经 ORD（只住 2 晚）</td><td class="num">—</td><td>接近高点</td></tr>
+      <tr><td>12/27–1/1</td><td class="num">$544</td><td>United 06:45 经 ORD，13:51 到 EWR</td><td class="num">$665 AA/DL 直飞</td><td>$480–696</td></tr>
+      <tr><td>12/29–1/2</td><td class="num">$654</td><td>Southwest 经 DEN 或 MDW；AA 直飞 $695</td><td class="num">$654</td><td><strong>60 天最高</strong></td></tr>
+      <tr><td>12/28–1/2</td><td class="num">$719</td><td>Southwest 经 MDW</td><td class="num">$719</td><td><strong>60 天最高</strong></td></tr>
+      <tr><td>12/30–1/3</td><td class="num">$731</td><td>Southwest 经 MDW</td><td class="num">$731</td><td><strong>60 天最高</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p class="caption"><span class="tag live">实时</span> Google Flights 2026-12-08 10:34 CST，Kayak 10:40 CST。<a href="https://www.google.com/travel/flights?q=Flights%20to%20NYC%20from%20OKC%20on%202026-12-29%20through%202027-01-01&curr=USD&hl=en&gl=us">Google 12/29–1/1</a> · <a href="https://www.google.com/travel/flights?q=Flights%20to%20NYC%20from%20OKC%20on%202026-12-28%20through%202027-01-01&curr=USD&hl=en&gl=us">Google 12/28–1/1</a></p>
+
+  <ul>
+    <li><strong>OKC 只有直飞 LGA 的航班：</strong>AA 每天 07:00 和 16:56 两班，Delta 07:26 一班。United 没有直飞 EWR，都要经 ORD 或 IAH。</li>
+    <li><strong>两张单程比往返贵得多：</strong>单程合计 $650–700，同期往返只要 $430–479。</li>
+    <li><strong>EWR 一般最便宜。</strong>HPN（$665）、ISP（$678，转两次）和 TTN 都更贵或不实用。</li>
+    <li><strong>平价航司指望不上：</strong>Spirit 2026 年 5 月已停飞清算；Breeze 正在撤出 OKC；Frontier 没出现在 OKC 的任何节日搜索结果里。</li>
+    <li><strong>圣诞节当天飞并不便宜：</strong>12/25 单程 $333，和其他日子一样。</li>
+  </ul>
+
+  <h3>行李规则：最便宜的票可能不是真便宜</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>票种</th><th>随身行李（登机箱）</th><th>首件托运（每程）</th></tr></thead>
+    <tbody>
+      <tr><td>American Basic</td><td>✓ 含</td><td>$50</td></tr>
+      <tr><td>Delta Basic</td><td>✓ 含</td><td>$45</td></tr>
+      <tr><td>Southwest（全部票价）</td><td>✓ 含</td><td>$45；2026-01-27 起改为指定座位</td></tr>
+      <tr><td>United Basic</td><td>✗ 只能带塞座位下的小包</td><td>$45</td></tr>
+      <tr><td>Frontier</td><td>✗ 另收每程约 $75–129</td><td>另收</td></tr>
+    </tbody>
+  </table></div>
+  <p class="caption">来源：<a href="https://www.aa.com/i18n/travel-info/experience/seats/basic-economy.html">AA Basic Economy</a> · <a href="https://www.southwest.com/html/customer-service/travel-fees.html">Southwest 费用</a> · <a href="https://www.flyfrontier.com/travel-information/baggage/">Frontier 行李</a> · <a href="https://aerocorner.com/blog/airline-checked-bag-fees-ranked/">AeroCorner 2026</a></p>
+  <p>所以 $430 那张 United 票，算上随身行李实际是 $479–540。如果你 4 天只背一个能塞进座位底下的双肩包，$430 才是真的最便宜（省 $49），但那张票 Kayak 上的返程是 1/1 <strong>07:07</strong> 从 EWR 起飞，比推荐方案还早。</p>
+
+  <h3>在哪查、什么时候订</h3>
+  <ul>
+    <li><strong>查：</strong>用 Google Flights，打开"1 件随身行李"筛选和 Track prices；再到 Kayak 交叉核对（可以隐藏 Basic 票）。Southwest 的价格 Google 上也能看到。</li>
+    <li><strong>订：</strong>直接在航司官网订。距起飞 7 天以上，美国 DOT 规定 24 小时内可以免费取消 <a class="src" href="https://www.going.com/glossary/24-hour-rule">Going</a>。</li>
+    <li><strong>别用：</strong>Skiplagged 甩尾票和 Kiwi 自助中转。这次比价没有带来任何节省，风险却不小。</li>
+    <li><strong>现在就订：</strong>2026 年节日机票比去年贵约 23% <a class="src" href="https://thepointsguy.com/news/booking-holiday-airfare-2026">TPG</a>；起飞前两周内票价比均价高约 31%；纽约回 OKC 的 1/1 单程今天刚从 $239 涨到 $318。</li>
+  </ul>
+</section>
+
+<section id="hi">
+  <h2>Hi New York：安全分 9.5，跨年夜不加价</h2>
+  <p>地址 891 Amsterdam Ave（W 103rd St 路口），在曼哈顿上西区，1990 年开业，是纽约第一家正式青年旅舍。宿舍有 4 到 14 床几种，每种都分女生、男生、不限性别。每张床有隐私帘、阅读灯、插座和储物柜，<strong>卫浴都在走廊、不分性别</strong>。不含早餐，厨房 24 小时开放。<a class="src" href="https://www.hiusa.org/hi-new-york-city-hostel-faq">HI FAQ</a></p>
+
+  <h3>每床每晚价格（官网灵活价）</h3>
+  <div class="table-wrap"><table class="wide">
+    <thead><tr><th>房型</th><th class="num">12/28</th><th class="num">12/29</th><th class="num">12/30</th><th class="num">12/31</th><th class="num">1/1</th><th class="num">1/2</th><th class="num">1/3</th><th>跨年夜剩余</th></tr></thead>
+    <tbody>
+      <tr><td>12 人间</td><td class="num">169</td><td class="num">179</td><td class="num">179</td><td class="num"><strong>179</strong></td><td class="num">169</td><td class="num">149</td><td class="num">111</td><td>女、男、混合<strong>各剩 1 床</strong></td></tr>
+      <tr class="hl"><td>10 人间</td><td class="num">172</td><td class="num">182</td><td class="num">182</td><td class="num"><strong>182</strong></td><td class="num">172</td><td class="num">152</td><td class="num">114</td><td>女 18、男 7、混合 1</td></tr>
+      <tr><td>8 人间</td><td class="num">175</td><td class="num">185</td><td class="num">185</td><td class="num"><strong>185</strong></td><td class="num">175</td><td class="num">155</td><td class="num">117</td><td>女 12、男 26、混合 2</td></tr>
+      <tr class="out"><td>6 人间</td><td class="num">178</td><td class="num">188</td><td class="num">188</td><td class="num">188</td><td class="num">178</td><td class="num">158</td><td class="num">120</td><td><span class="tag no">售罄</span></td></tr>
+      <tr class="out"><td>4 人间</td><td class="num">181</td><td class="num">191</td><td class="num">191</td><td class="num">191</td><td class="num">181</td><td class="num">161</td><td class="num">—</td><td><span class="tag no">售罄</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="caption"><span class="tag live">实时</span> HI 官方预订引擎，2026-12-08，美元，已含税；Hostelworld 同价。<a href="https://bookings.hiusa.org/booking-steps?hostelcode=NYC">去官网预订</a></p>
+
+  <ul>
+    <li><strong>跨年夜不加价</strong>，12/29–12/31 同价，但比 1/3 贵 55–60%。没有最少入住天数。</li>
+    <li><strong>真正的瓶颈是床位：</strong>12 人间每晚只剩 1–2 床；男生 10 人间 12/29–30 只剩 2–3 床，订不到可以改男生 8 人间（每晚多 $3）。</li>
+    <li><strong>最省的订法：</strong>先买 HI 会员（$20，一年内所有 HI USA 青旅打 9 折），再到官网订 Member Only Rate。到店前两天的 23:59 之前可以免费取消。不可退价也是 9 折，但要立刻付款，不划算。Hostelworld 价格一样，但要付 13% 订金。</li>
+  </ul>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>入住窗口</th><th class="num">10 人间灵活价</th><th class="num">会员价</th><th class="num">会员价 + 年费</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td><strong>3 晚 12/29→1/1</strong></td><td class="num">$546</td><td class="num">$491.40</td><td class="num"><strong>$511.40</strong></td></tr>
+      <tr><td>4 晚 12/29→1/2</td><td class="num">$718</td><td class="num">$646.20</td><td class="num">$666.20</td></tr>
+      <tr><td>4 晚 12/30→1/3</td><td class="num">$688</td><td class="num">$619.20</td><td class="num">$639.20</td></tr>
+      <tr><td>4 晚 12/31→1/4</td><td class="num">$620</td><td class="num">$558.00</td><td class="num">$578.00</td></tr>
+      <tr><td>5 晚 12/27→1/1</td><td class="num">$863</td><td class="num">$776.70</td><td class="num">$796.70</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>入住规则</h3>
+  <ul>
+    <li><strong>证件：</strong>要未过期、政府签发、带照片的<strong>实体证件</strong>。俄克拉荷马驾照或州 ID 可以；国际学生带护照原件。只带学生证大概率不行。HI 不接待纽约市居民。</li>
+    <li><strong>作息：</strong>16:00 入住，11:00 退房，24 小时开放、无宵禁，23:00–8:00 安静时间。到店当天行李免费寄存；退房后储物柜 $5/天。</li>
+    <li><strong>储物柜要自带挂锁</strong>，前台也有卖。</li>
+  </ul>
+
+  <h3>安全</h3>
+  <ul>
+    <li><strong>楼内：</strong>前台 24 小时有人，大堂以内要刷房卡。Hostelworld 11,502 条评价，安全分 <strong>9.5</strong>，是它最高的分项。2025-08 至 2026-11 的 200 条评论里，<strong>失窃 0 次、臭虫 0 次</strong>。<a class="src" href="https://www.hostelworld.com/hostels/p/1850/hi-new-york-city-hostel/">Hostelworld</a></li>
+    <li><strong>真正的抱怨是舒适度：</strong>冬天暖气偶尔失灵（2026 年 1–2 月有评论）、防火门半夜砰砰响、电梯慢。带一件保暖层和耳塞。</li>
+    <li><strong>街区：</strong>所在的 NYPD 第 24 分局 2026 年至今重罪 1,132 起，同比 +8.2%（全市 −6.1%），但不到 Times Square 两个分局（2,504 和 2,606 起）的一半。<a class="src" href="https://www.nyc.gov/assets/nypd/downloads/pdf/crime_statistics/cs-en-us-024pct.pdf">NYPD CompStat</a></li>
+    <li><strong>夜里回去的路线：</strong>坐 1 号线到 103 St（Broadway），沿 W 103rd St 往东走 1.5 个街区。天黑后别从 Central Park West 的 B/C 站走过来，那一侧要经过 Frederick Douglass Houses 公共住房区。</li>
+  </ul>
+
+  <h3>交通</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>去哪</th><th>最便宜路线</th><th class="num">费用</th></tr></thead>
+    <tbody>
+      <tr><td>Times Square</td><td>1 号线，24 小时运营，约 20 分钟</td><td class="num">$3</td></tr>
+      <tr class="hl"><td>LGA 机场</td><td>M60-SBS 公交，24 小时，终点 Broadway &amp; W 106th，离青旅约 3 个街区</td><td class="num">$3</td></tr>
+      <tr><td>JFK 机场</td><td>AirTrain $8.75 + 地铁</td><td class="num">$11.75</td></tr>
+      <tr><td>EWR 机场</td><td>1 号线到 Penn Station + NJ Transit（含 AirTrain）$17.25</td><td class="num">$20.25</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="hostels">
+  <h2>其他住宿：只有 The Local 能和 HI 比</h2>
+
+  <h3>先排除的</h3>
+  <ul>
+    <li><strong>已关门或改名：</strong>Broadway Hotel &amp; Hostel（官网是待售域名）、Jazz on Columbus Circle、Pink Hostels、NYC Hostel（E 120th）。The Jane Hotel 已改名 West Village EuroHostel，9 月有臭虫报告，这几天也订满了。</li>
+    <li><strong>跨年夜已售罄：</strong>Chelsea International、International Student Center、American Dream、West Side YMCA、Q4。</li>
+    <li><strong>安全原因排除：</strong>Nolita Express（2026 年多条评论说前后门不锁，有一条标题是"独行女生当心"）、Q4（有陌生人进楼、储物柜一撬就开的报告）。</li>
+  </ul>
+
+  <h3>还有床的</h3>
+  <div class="table-wrap"><table class="wide">
+    <thead><tr><th>住宿</th><th>跨年夜单晚</th><th class="num">12/29–1/2 四晚含税</th><th>安全信号</th><th>判断</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td><strong>Hi New York</strong>（上西区）</td><td>10 人间 $182，会员 $163.80，已含税</td><td class="num">$666（含年费）</td><td>安全 9.5；近 15 个月 0 失窃</td><td><strong>首选</strong></td></tr>
+      <tr><td><a href="https://www.hostelworld.com/hostels/p/76281/the-local-nyc/">The Local NYC</a>（皇后区 LIC）</td><td>女或男 4 人间带独卫 $189（未税）</td><td class="num">≈ $689</td><td>安全 9.4；11 月评论说深夜走回来很安全；床没有帘子</td><td>备选第一</td></tr>
+      <tr><td><a href="https://www.hostelworld.com/hostels/p/57176/ny-moore-hostel/">NY Moore</a>（Bushwick）</td><td>混合 $130.50；女 $148.50（剩 1 床）</td><td class="num">≈ $508–544</td><td>安全 8.8；评论说"晚上有点 sketchy"</td><td>最便宜，但街区差</td></tr>
+      <tr><td><a href="https://www.hostelworld.com/hostels/p/338036/the-bed-stuy-hotel/">The BED Stuy</a></td><td>男 $123.20；女 $160.16（剩 1 床）</td><td class="num">≈ $580</td><td>10 月有评论说不推荐女生独行；11 月有手机被偷</td><td>不推荐</td></tr>
+      <tr><td>Pod 39 / Pod Times Square</td><td>独立房 $545–571</td><td class="num">≈ $1,592–1,679</td><td>可上锁的独立房间</td><td>预算宽裕时最安全</td></tr>
+      <tr class="out"><td>Nap York</td><td>混合 $332.10（最后 1 床）</td><td class="num">≈ $1,194</td><td>安全 8.0；浴室有霉</td><td>不值</td></tr>
+    </tbody>
+  </table></div>
+  <p class="caption"><span class="tag live">实时</span> Hostelworld 数据，2026-12-08。其他青旅的报价不含纽约 14.75% 销售税和每晚 $3.50，"含税"一栏已折算；HI 报价本身已含税。</p>
+  <ul>
+    <li><strong>酒店：</strong>跨年夜 Long Island City 的 TownePlace Suites 约 $418/晚，曼哈顿中位数约 $639，是 HI 一张床的 2.3–3.5 倍 <span class="tag">参考</span>。</li>
+    <li><strong>Airbnb：</strong>Local Law 18 之后，不满 30 天的短租必须房东在场，全市只有约 3,500 家登记房东。整套公寓短租基本违法，被取消的风险高，别订。</li>
+    <li><strong>证件：</strong>俄州驾照和外国护照在所有查过的青旅都能用。限制针对的是纽约、新泽西居民或 75–80 英里内的人。</li>
+  </ul>
+</section>
+
+<section id="cityb">
+  <h2>城市 B：从 OKC 出发，只有费城可能省钱</h2>
+  <p>芝加哥、丹佛、纳什维尔、亚特兰大、休斯敦这些枢纽，OKC→B 加 B→纽约两段单程合计 $428–591，而 12/29 OKC 直飞纽约的单程只要 $336。只有两个"门户城市"比直飞纽约便宜，而且去纽约的地面交通很便宜：</p>
+  <ul>
+    <li><strong>费城：</strong>12/29 OKC→PHL AA $269；费城到纽约 Amtrak 从 $11 起，巴士从 $8 起，约 1.5–2 小时。</li>
+    <li><strong>华盛顿：</strong>12/29 OKC→DCA Southwest 直飞 $279；到纽约巴士 $19–45。扣掉巴士钱只比直飞省 $4–26。</li>
+  </ul>
+  <div class="table-wrap"><table class="wide">
+    <thead><tr><th>方案</th><th>构成</th><th class="num">交通合计</th><th>对比</th></tr></thead>
+    <tbody>
+      <tr><td>费城进出，纽约住 12/29–1/3</td><td>OKC→PHL $269 + Amtrak $17；1/3 回费城 + PHL→OKC Southwest $299</td><td class="num">≈ $619</td><td>同期 OKC 往返 $701，省约 $82，但要多住一晚纽约</td></tr>
+      <tr><td>费城进、纽约出（上表方案④）</td><td>$269 + $24 + 1/2 纽约→OKC $318</td><td class="num">≈ $611</td><td>比 Southwest 往返 $654 省约 $43</td></tr>
+      <tr class="hl"><td>先纽约，后费城玩 2 天</td><td>纽约 12/29–1/2 → 费城 1/2–1/4（Apple Hostels $79/晚或 Philly Hostel $41/晚）→ 1/4 PHL→OKC $269</td><td class="num">≈ $671–747（含费城住宿）</td><td>比 12/29–1/2 往返只多 <strong>$17–93</strong>，多玩一座城</td></tr>
+      <tr><td>华盛顿 2 天</td><td>HighRoad Hotel $63/晚</td><td class="num">≈ $754–822</td><td>多 $100–170</td></tr>
+      <tr class="out"><td>纳什维尔、波士顿、芝加哥 2 天</td><td>机票 + 2 晚住宿</td><td class="num">≈ $811–933</td><td>多 $157–279</td></tr>
+    </tbody>
+  </table></div>
+  <p class="caption"><span class="tag live">实时</span> Google Flights、Wanderu、Google Hotels，2026-12-08。酒店价按 2 人查询、不含税，单人床位可能更便宜。</p>
+  <p>分开出票时，前一段延误导致误机，后一段航司不负责。费城方案把自助中转都放在随时有车的地面段上，风险最小。</p>
+</section>
+
+<section id="save">
+  <h2>还能再省在哪</h2>
+  <p>在推荐方案的 $1,053 里，<strong>住宿占约一半，机票占 45%</strong>。跨年这一周纽约的宿舍床每晚约 $160–180，是整个行程最贵的部分。能动的杠杆：</p>
+  <div class="plans">
+    <div class="plan"><h4>只背双肩包</h4><div class="price">−$49</div><ul><li>改 United Basic $430，不能带登机箱</li><li>返程 1/1 07:07 从 EWR 起飞，更早</li></ul></div>
+    <div class="plan"><h4>换便宜青旅</h4><div class="price">每晚 −$30 左右</div><ul><li>NY Moore（Bushwick）混合间含税每晚约 $127–136</li><li>代价：跨年夜凌晨独自回到"晚上有点 sketchy"的街区，不推荐</li></ul></div>
+    <div class="plan"><h4>12 人间</h4><div class="price">每晚 −$3</div><ul><li>跨年夜只剩 1 床，随时会没</li></ul></div>
+    <div class="plan"><h4>有人送去 OKC</h4><div class="price">比 Uber 省 $78</div><ul><li>Uber 单程约 $38–39</li><li>自己开车停经济停车场 $6/天</li></ul></div>
+  </div>
+  <div class="callout info">告诉我哪一部分不满意（机票、住宿、日期还是天数），我再针对那一块深挖。</div>
+</section>
+
+<section id="onground">
+  <h2>落地省钱：免费跨年、交通 $35 封顶</h2>
+
+  <h3>跨年夜：去中央公园，不去 Times Square</h3>
+  <ul>
+    <li><strong>Times Square：</strong>看降球免费，但观看区下午 3 点开放，<strong>里面没有厕所、没有食物，离开就回不来</strong>，不能带双肩包和雨伞 <a class="src" href="https://timessquarenyc.org/times-square-new-years-eve/nye-faq">Times Square Alliance</a>。12 月底平均最低气温约 0°C，站 9 小时既难受也不安全。凡是收费的 "All Access" 观看通票都是骗局。</li>
+    <li><strong>中央公园 NYRR Midnight Run 烟花：</strong>在 71–74 街一带燃放，Bethesda Terrace 和 Sheep Meadow 是推荐观赏点。从 HI 坐 1 号线到 72 St 或 79 St，往东走进公园，晚上 10–11 点到就行，散场后坐 1 号线回 103 St。</li>
+    <li><strong>备选：</strong>Brooklyn 的 Prospect Park（Grand Army Plaza，22:00 起有音乐，午夜烟花）。</li>
+    <li>以上细节来自 2025 年的活动，2026 年还没官宣，往年曾因天气取消。12/22 之后查一下 nyrr.org 和 mta.info。</li>
+  </ul>
+
+  <h3>交通与景点</h3>
+  <ul>
+    <li><strong>地铁：</strong>单程 $3。全程刷同一张卡或同一部手机，OMNY 7 天最多扣 $35 <a class="src" href="https://omny.info/fares">OMNY</a>。MetroCard 已停售。</li>
+    <li><strong>博物馆：</strong>Met 随意付只限纽约居民和纽约州、新泽西、康涅狄格的学生，外州学生付 $17。MoMA PS1 2026 年起对所有人免费；Whitney 24 岁及以下免费，周五 17–22 点对所有人免费；Bronx Museum 天天免费；9/11 博物馆周一 17:30–19:00 免费。</li>
+    <li><strong>免费项目：</strong>Rockefeller 圣诞树、橱窗、Bryant Park 节日集市（自带冰鞋滑冰免费，需预约）、Staten Island Ferry、Brooklyn Bridge、High Line、Grand Central、中央公园。</li>
+    <li><strong>城市通票：</strong>不确定要按全价去 3 个以上收费景点，就别买 CityPASS 一类的通票。</li>
+  </ul>
+
+  <h3>吃饭与预算</h3>
+  <ul>
+    <li>普通披萨片中位价已经是 $3.81，一块钱披萨基本绝迹 <a class="src" href="https://tollbit.gothamist.com/news/nyc-slices-now-far-more-expensive-than-subway-fare-as-pizza-principle-disappears">Gothamist</a>。HI 的 24 小时厨房加上附近的 Trader Joe's 最省。</li>
+    <li><strong>每天约 $35–50</strong>（交通约 $5、早餐 $5、午餐 $8–10、晚餐清真餐车或超市 $11–14）<span class="tag est">估算</span>。跨年当天再留 $10–20 吃顿热饭，留 $20–40 作深夜打车备用。</li>
+  </ul>
+
+  <h3>安全与装备</h3>
+  <ul>
+    <li>2025 年纽约谋杀下降 20%，地铁重罪下降 4% <a class="src" href="https://www.nyc.gov/site/nypd/news/PR001/nypd-safest-year-ever-gun-violence-fewest-shooting-incidents-shooting-victims">NYPD</a>。对游客来说，现实风险是人群里的扒窃、扮卡通人物强索小费、"免费 CD"和假僧人，以及寒冷。</li>
+    <li>跨年当天发短信 NEWYEARSEVE 到 692692 订阅官方警报，并和家人共享实时位置。</li>
+    <li>保暖装备从家里带齐：保暖内衣、防风外套、帽子、手套、防滑防水鞋、充电宝、挂锁、耳塞。</li>
+  </ul>
+</section>
+
+<section id="todo">
+  <h2>预订清单（按推荐方案）</h2>
+  <ol class="steps">
+    <li><strong>今天：买 HI USA 会员（$20）</strong> — <a href="https://www.hiusa.org/membership">hiusa.org/membership</a>。3 晚省 $54.60，扣掉年费净省 $34.60，还保留免费取消。</li>
+    <li><strong>紧接着：在官网订 12/29→1/1 的 10 人间 Member Only Rate</strong> — <a href="https://bookings.hiusa.org/booking-steps?hostelcode=NYC">bookings.hiusa.org</a>。入住时付款，12/27 23:59 前免费取消。男生 10 人间订不到就改 8 人间。</li>
+    <li><strong>床位确认后：订机票</strong> — 在 <a href="https://www.kayak.com/flights/OKC-NYC/2026-12-29/2027-01-01?sort=price_a">Kayak</a> 或 Google Flights 找到 AA $479 那张（去程 OKC 07:00 直飞 LGA，回程 1/1 EWR 09:30 经 CLT），<strong>然后到 aa.com 直接下单</strong>。顺便看一眼 1/1 下午返程贵多少。</li>
+    <li><strong>下单后：</strong>打开 Google Flights 的 Track prices；24 小时内如果降价，取消重订。AA Basic 过了 24 小时就不能改签。</li>
+    <li><strong>12/22–12/28：</strong>查 MTA 跨年运营安排、中央公园烟花是否官宣、纽约天气预报。</li>
+  </ol>
+  <details>
+    <summary>备选：HI 订不到，或想住满 4 晚</summary>
+    <ul class="small">
+      <li>The Local NYC 女生或男生 4 人间带独卫，跨年夜还有女生 17 床、男生 11 床。Hostelworld 先付 15% 订金，入住前 3 天免费取消。</li>
+      <li>4 晚稳妥版：OKC 12/29–1/2 Southwest $654，在 southwest.com 下单，HI 订 12/29→1/2。</li>
+    </ul>
+  </details>
+</section>
+
+<section>
+  <h2>价格口径与不确定项</h2>
+  <ul class="small">
+    <li><span class="tag live">实时</span> 2026-12-08 针对确切日期抓取的报价（Google Flights、Kayak、HI 官方预订引擎、Hostelworld、Wanderu）；<span class="tag est">估算</span> 根据实时数据推算；<span class="tag">参考</span> 聚合页或历史均价。所有机票为 1 名成人含税美元价。</li>
+    <li>价格每天都在变，下单前请重新查询。Google 的往返"from"价只显示去程，配套返程以下单页为准。</li>
+    <li>HI 报价显示税费为 $0，结账页请再确认一次。</li>
+    <li>Booking.com、Expedia 没有拿到实时报价；Southwest 官网在自动化查询时显示不可用，Southwest 价格取自 Google Flights。</li>
+    <li>2026 年跨年烟花和 MTA 跨年运营计划尚未公布。</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="wrap">
+  整理于 2026-12-08 · 数据来自 6 个方向的实时比价与资料调研 · 仅供个人行程参考
+</footer>
+
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var plans = [
+    { name: "① 推荐", sub: "12/29→1/1 · 3 晚", f: 479, l: 511.4, g: 63 },
+    { name: "② 跨年当天到", sub: "12/31→1/4 · 4 晚", f: 520, l: 578, g: 81 },
+    { name: "③ 红眼飞费城", sub: "12/30→1/3 · 4 晚", f: 529, l: 639.2, g: 90 },
+    { name: "④ 费城进、纽约出", sub: "12/29→1/2 · 4 晚", f: 587, l: 666.2, g: 74 },
+    { name: "⑤ 稳妥 4 晚", sub: "12/29→1/2 · 4 晚", f: 654, l: 666.2, g: 46 },
+    { name: "⑥ 住 5 晚", sub: "12/27→1/1 · 5 晚", f: 665, l: 796.7, g: 46 }
+  ];
+  var parts = [
+    { k: "f", label: "机票", c: "var(--series-1)" },
+    { k: "l", label: "住宿", c: "var(--series-2)" },
+    { k: "g", label: "交通", c: "var(--series-3)" }
+  ];
+  var max = 1600;
+  var money = function (v) { return "$" + Math.round(v).toLocaleString("en-US"); };
+  var rows = document.getElementById("rows");
+  var tip = document.getElementById("tip");
+  plans.forEach(function (p) {
+    var total = p.f + p.l + p.g;
+    var row = document.createElement("div");
+    row.className = "row";
+    var lab = document.createElement("div");
+    lab.className = "lab";
+    lab.innerHTML = "<b></b><span></span>";
+    lab.querySelector("b").textContent = p.name;
+    lab.querySelector("span").textContent = p.sub;
+    var track = document.createElement("div");
+    track.className = "track";
+    parts.forEach(function (pt) {
+      var s = document.createElement("div");
+      s.className = "seg";
+      s.style.setProperty("--c", pt.c);
+      s.style.width = (p[pt.k] / max * 74) + "%";
+      s.tabIndex = 0;
+      var text = p.name + " · " + pt.label + " " + money(p[pt.k]) + "（占 " + Math.round(p[pt.k] / total * 100) + "%）";
+      s.setAttribute("aria-label", text);
+      s.dataset.tip = text;
+      track.appendChild(s);
+    });
+    var t = document.createElement("span");
+    t.className = "tot";
+    t.textContent = money(total);
+    track.appendChild(t);
+    row.appendChild(lab);
+    row.appendChild(track);
+    rows.appendChild(row);
+  });
+  function show(e, el) {
+    tip.textContent = el.dataset.tip;
+    tip.classList.add("on");
+    var r = el.getBoundingClientRect();
+    var x = e && e.clientX ? e.clientX : r.left + r.width / 2;
+    var y = r.top;
+    var w = tip.offsetWidth;
+    tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x - w / 2)) + "px";
+    tip.style.top = Math.max(8, y - tip.offsetHeight - 8) + "px";
+  }
+  function hide() { tip.classList.remove("on"); }
+  rows.addEventListener("pointermove", function (e) {
+    var el = e.target.closest(".seg");
+    if (el) show(e, el); else hide();
+  });
+  rows.addEventListener("pointerleave", hide);
+  rows.addEventListener("focusin", function (e) { if (e.target.classList.contains("seg")) show(null, e.target); });
+  rows.addEventListener("focusout", hide);
+  window.addEventListener("scroll", hide, { passive: true });
+
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem("nyc-theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  document.getElementById("theme").addEventListener("click", function () {
+    var cur = root.getAttribute("data-theme");
+    if (!cur) cur = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    var next = cur === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("nyc-theme", next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>
