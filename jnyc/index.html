@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>小叽去纽约</title>
-<meta name="description" content="2026 跨年纽约 city walk 路线、跨年夜时间表、娱乐活动和平价美食。">
+<meta name="description" content="2026 跨年纽约 city walk 路线、时代广场跨年时间表、娱乐、逛街和平价美食。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐥</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,41 +60,44 @@ nav.top .wrap::-webkit-scrollbar { display: none; }
 nav.top a { flex: none; text-decoration: none; font-weight: 700; font-size: .9rem; padding: 6px 14px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--line); }
 nav.top a:hover { border-color: var(--pink); }
 
-/* day tabs */
-.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 16px; }
-.tab { font: 700 .92rem var(--body); border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 7px 15px 7px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
-.tab .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--c, var(--ink-2)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, #999) 22%, transparent); }
-.tab[aria-pressed="true"] { border-color: var(--c, var(--ink)); background: color-mix(in srgb, var(--c, #999) 12%, white); }
-
-/* plan layout */
-.plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; }
-.mapbox { position: sticky; top: 76px; }
-#map { height: min(72vh, 640px); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 3px solid #fff; z-index: 1; }
+/* map (full width, scrolls with the page) */
+#map { height: min(64vh, 620px); min-height: 320px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 3px solid #fff; z-index: 1; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .82rem; color: var(--ink-2); margin: 10px 4px 0; }
 .legend i { display: inline-block; width: 22px; height: 0; border-top: 4px solid var(--ink-2); border-radius: 4px; vertical-align: middle; margin-right: 6px; }
 .legend i.dash { border-top-style: dashed; }
-@media (max-width: 860px) {
-  .plan { grid-template-columns: 1fr; }
-  .mapbox { position: sticky; top: 58px; z-index: 5; order: -1; background: var(--bg); padding-bottom: 6px; }
-  #map { height: 38vh; min-height: 240px; }
-  .legend { margin-top: 6px; }
-}
 .leaflet-tile-pane { filter: saturate(.55) brightness(1.06) contrast(.92); }
+@media (max-width: 700px) { #map { height: 52vh; min-height: 280px; } }
+
+/* day tabs: between map and plan, stick under the nav while reading */
+.tabsbar { position: sticky; top: var(--navh, 54px); z-index: 950; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px); margin: 14px -16px 10px; padding: 8px 16px; border-bottom: 1.5px solid var(--line); }
+.tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; font: 700 .9rem var(--body); border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 6px 14px 6px 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+.tab .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--c, var(--ink-2)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, #999) 22%, transparent); }
+.tab[aria-pressed="true"] { border-color: var(--c, var(--ink)); background: color-mix(in srgb, var(--c, #999) 12%, white); }
+.tab.food { padding-left: 12px; }
+.tab.food[aria-pressed="true"] { border-color: #ff9f43; background: #fff1de; }
+
+#days { max-width: 860px; margin: 0 auto; }
 
 /* day card */
-.day { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 18px; margin-bottom: 18px; border-top: 6px solid var(--c); }
+.day { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 18px; margin-bottom: 18px; border-top: 6px solid var(--c); scroll-margin-top: 130px; }
 .day h3 { margin: 0; font-size: 1.35rem; display: flex; align-items: center; gap: 10px; }
 .day h3 .num { width: 34px; height: 34px; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; font-family: var(--body); font-weight: 800; font-size: .95rem; flex: none; }
 .day .theme { color: var(--ink-2); margin: 4px 0 12px; font-size: .92rem; }
 .day .hero-img { border-radius: 18px; aspect-ratio: 16 / 7; object-fit: cover; width: 100%; margin: 0 0 14px; background: var(--soft); }
 .stops { list-style: none; margin: 0; padding: 0; }
-.stop { display: grid; grid-template-columns: 62px 30px 1fr; gap: 0 10px; align-items: start; padding: 6px 0; cursor: pointer; border-radius: 14px; }
+.stop { display: grid; grid-template-columns: 62px 30px 1fr auto; gap: 0 10px; align-items: start; padding: 6px 6px 6px 0; cursor: pointer; border-radius: 14px; scroll-margin-top: 140px; }
+.stop .thumb { width: 58px; height: 58px; border-radius: 16px; object-fit: cover; background: var(--soft); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.stop.flash { animation: flash 1.4s ease; }
+@keyframes flash { 0%, 60% { background: color-mix(in srgb, var(--c) 18%, white); } 100% { background: transparent; } }
+.stop .what .go { display: inline-block; margin-top: 3px; font-size: .74rem; font-weight: 700; color: var(--c); }
 .stop:hover { background: var(--soft); }
 .stop .time { font-family: var(--cute); font-size: 1.02rem; text-align: right; padding-top: 2px; white-space: nowrap; }
 .stop .badge { width: 28px; height: 28px; border-radius: 50%; background: var(--c); color: #fff; font: 800 .82rem/28px var(--body); text-align: center; margin-top: 1px; box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px var(--c); }
 .stop .what b { font-weight: 800; }
 .stop .what .note { display: block; color: var(--ink-2); font-size: .88rem; line-height: 1.55; margin-top: 1px; }
-.leg { display: grid; grid-template-columns: 62px 30px 1fr; gap: 0 10px; font-size: .8rem; color: var(--ink-2); }
+.leg { display: grid; grid-template-columns: 62px 30px 1fr; gap: 0 10px; font-size: .8rem; color: var(--ink-2); padding-right: 6px; }
 .leg .rail { justify-self: center; width: 0; border-left: 3px dotted color-mix(in srgb, var(--c) 55%, white); min-height: 22px; }
 .leg.subway .rail { border-left-style: dashed; }
 .leg span.txt { padding: 2px 0; }
@@ -140,9 +143,17 @@ nav.top a:hover { border-color: var(--pink); }
 /* map markers */
 .pin { width: 30px; height: 30px; border-radius: 50%; background: var(--c); color: #fff; font: 800 13px/30px "Nunito", sans-serif; text-align: center; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .pin.home { background: #fff; color: var(--ink); font-size: 15px; border-color: var(--c); }
-.leaflet-popup-content-wrapper { border-radius: 16px; font-family: var(--body); }
-.leaflet-popup-content { margin: 10px 14px; line-height: 1.5; }
-.leaflet-popup-content b { font-family: var(--cute); font-weight: 400; font-size: 1.05rem; }
+.fpin { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2.5px solid #ff9f43; display: grid; place-items: center; font-size: 15px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.leaflet-popup-content-wrapper { border-radius: 18px; font-family: var(--body); padding: 0; overflow: hidden; }
+.leaflet-popup-content { margin: 0; width: 240px !important; line-height: 1.5; }
+.pop img { width: 100%; height: 140px; object-fit: cover; display: block; }
+.pop .pb { padding: 10px 14px 12px; }
+.pop .pt { font-family: var(--cute); font-size: 1.05rem; display: block; }
+.pop .pn { color: var(--ink-2); font-size: .84rem; display: block; margin-top: 2px; }
+.pop .pc { color: #a49fb0; font-size: .68rem; display: block; margin-top: 6px; }
+.pop .pc a { color: #a49fb0; }
+.pop button { margin-top: 8px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font: 700 .78rem var(--body); padding: 5px 12px; cursor: pointer; }
+.leaflet-container a.leaflet-popup-close-button { color: #fff; text-shadow: 0 0 4px rgba(0,0,0,.6); top: 6px; right: 6px; }
 .leaflet-container { font-family: var(--body); background: #f3efe9; }
 
 footer { margin: 70px 0 40px; text-align: center; color: var(--ink-2); font-size: .8rem; line-height: 1.8; }
@@ -153,7 +164,7 @@ footer a { color: var(--ink-2); }
 <header class="hero wrap">
   <div class="chick" aria-hidden="true">🐥</div>
   <h1>小叽去纽约</h1>
-  <p>2026.12.28 – 2027.1.1 · 4 晚 5 天 · city walk 走街串巷 + 中央公园跨年</p>
+  <p>2026.12.28 – 2027.1.1 · 4 晚 5 天 · city walk 走街串巷 + 时代广场跨年</p>
   <ul class="chips" id="chips"></ul>
 </header>
 
@@ -161,7 +172,7 @@ footer a { color: var(--ink-2); }
   <div class="wrap">
     <a href="#plan">🗺️ 路线</a>
     <a href="#nye">🎆 跨年夜</a>
-    <a href="#fun">🎭 娱乐（待选）</a>
+    <a href="#fun">🎡 娱乐 &amp; 逛街</a>
     <a href="#food">🍜 吃什么</a>
     <a href="#tips">🧣 小贴士</a>
   </div>
@@ -170,19 +181,16 @@ footer a { color: var(--ink-2); }
 <main class="wrap">
   <section id="plan">
     <h2><span class="emo">🗺️</span>每天的路线</h2>
-    <p class="sub">点上面的日期切换地图；点时间线里的任意一站，地图会飞过去。字母是顺序：A → B → C。</p>
-    <div class="tabs" id="tabs" role="group" aria-label="选择日期"></div>
-    <div class="plan">
-      <div id="days"></div>
-      <div class="mapbox">
-        <div id="map" role="region" aria-label="路线地图"></div>
-        <div class="legend">
-          <span><i></i>步行</span>
-          <span><i class="dash"></i>地铁 / 渡轮 / 公交</span>
-          <span id="legend-days"></span>
-        </div>
-      </div>
+    <p class="sub">字母是顺序：A → B → C。点行程里的任意一站，会回到地图看它长什么样；🍜 是推荐的吃饭地方。</p>
+    <div id="map" role="region" aria-label="路线地图"></div>
+    <div class="legend">
+      <span><i></i>步行</span>
+      <span><i class="dash"></i>地铁 / 渡轮 / 公交</span>
+      <span><span class="fpin" style="display:inline-grid;width:18px;height:18px;font-size:10px;vertical-align:middle;margin-right:4px">🍜</span>美食</span>
+      <span id="legend-days"></span>
     </div>
+    <div class="tabsbar"><div class="tabs" id="tabs" role="group" aria-label="选择日期"></div></div>
+    <div id="days"></div>
   </section>
 
   <section id="nye"></section>

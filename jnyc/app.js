@@ -2,25 +2,31 @@
   "use strict";
   var T = window.TRIP;
   if (!T) return;
+  var PH = T.photos || {};
+  var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
   function el(tag, attrs, html) {
     var n = document.createElement(tag);
-    if (attrs) for (var k in attrs) {
-      if (k === "style") n.setAttribute("style", attrs[k]);
-      else if (k === "text") n.textContent = attrs[k];
-      else n.setAttribute(k, attrs[k]);
-    }
+    if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]);
     if (html != null) n.innerHTML = html;
     return n;
   }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  function tagsHtml(tags) { return (tags || []).map(function (t) { return '<span class="tag ' + (t.cls || "") + '">' + esc(t.t) + "</span>"; }).join(""); }
+
+  /* sticky offsets */
+  var nav = document.querySelector("nav.top");
+  function navH() { return nav ? nav.offsetHeight : 54; }
+  function setNavVar() { document.documentElement.style.setProperty("--navh", navH() + "px"); }
+  setNavVar();
+  window.addEventListener("resize", setNavVar);
 
   /* chips */
   var chips = document.getElementById("chips");
   (T.chips || []).forEach(function (c) { chips.appendChild(el("li", { class: "chip" }, esc(c))); });
 
   /* map */
+  var mapEl = document.getElementById("map");
   var map = L.map("map", { zoomControl: true, scrollWheelZoom: false, tap: true, zoomSnap: 0.25 });
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -29,8 +35,19 @@
   map.on("focus", function () { map.scrollWheelZoom.enable(); });
   map.on("blur", function () { map.scrollWheelZoom.disable(); });
 
-  var homeIcon = L.divIcon({ className: "", html: '<div class="pin home" style="--c:#2f2b3a">🏠</div>', iconSize: [30, 30], iconAnchor: [15, 15] });
-  if (T.home) L.marker([T.home.lat, T.home.lon], { icon: homeIcon, zIndexOffset: 1000 }).addTo(map).bindPopup("<b>" + esc(T.home.name) + "</b><br>" + esc(T.home.note || ""));
+  function popupHtml(o) {
+    var p = o.photo && PH[o.photo];
+    var h = '<div class="pop">';
+    if (p) h += '<img src="' + esc(p.src) + '" alt="' + esc(o.name) + '" loading="lazy">';
+    h += '<div class="pb"><span class="pt">' + (o.t ? esc(o.t) + " · " : "") + esc(o.name) + "</span>";
+    if (o.note) h += '<span class="pn">' + esc(o.note) + "</span>";
+    if (p) h += '<span class="pc">📷 <a href="' + esc(p.commons || p.page || "#") + '" target="_blank" rel="noopener">' + esc(p.artist || "Wikimedia Commons") + "</a>" + (p.license ? " · " + esc(p.license) : "") + "</span>";
+    if (o.back) h += '<button type="button" data-back="' + esc(o.back) + '">↓ 回到行程</button>';
+    return h + "</div></div>";
+  }
+
+  var homeIcon = L.divIcon({ className: "", html: '<div class="pin home" style="--c:#2f2b3a">🏠</div>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] });
+  if (T.home) L.marker([T.home.lat, T.home.lon], { icon: homeIcon, zIndexOffset: 1000 }).addTo(map).bindPopup(popupHtml({ name: T.home.name, note: T.home.note }));
 
   var layers = {}, markersByDay = {}, boundsByDay = {};
   T.days.forEach(function (d) {
@@ -49,36 +66,70 @@
     d.stops.forEach(function (s, i) {
       if (s.lat == null) return;
       var label = s.home ? "🏠" : LETTERS[i];
-      var icon = L.divIcon({ className: "", html: '<div class="pin' + (s.home ? " home" : "") + '" style="--c:' + d.color + '">' + label + "</div>", iconSize: [30, 30], iconAnchor: [15, 15] });
+      var icon = L.divIcon({ className: "", html: '<div class="pin' + (s.home ? " home" : "") + '" style="--c:' + d.color + '">' + label + "</div>", iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] });
       var m = L.marker([s.lat, s.lon], { icon: icon, zIndexOffset: s.home ? 0 : 500 - i }).addTo(g);
-      m.bindPopup("<b>" + esc(s.t) + " · " + esc(s.name) + "</b>" + (s.note ? "<br>" + esc(s.note) : ""));
+      m.bindPopup(popupHtml({ t: s.t, name: s.name, note: s.note, photo: s.photo, back: "stop-" + d.id + "-" + i }), { maxWidth: 260, minWidth: 240, autoPanPaddingTopLeft: [10, 10] });
       markersByDay[d.id][i] = m;
       pts.push([s.lat, s.lon]);
     });
     layers[d.id] = g;
     boundsByDay[d.id] = L.latLngBounds(pts);
   });
-
   var allBounds = L.latLngBounds([]);
   Object.keys(boundsByDay).forEach(function (k) { allBounds.extend(boundsByDay[k]); });
 
+  /* food layer */
+  var foodLayer = L.layerGroup().addTo(map), foodMarkers = {};
+  (T.food ? T.food.groups : []).forEach(function (g, gi) {
+    g.items.forEach(function (it, ii) {
+      if (it.lat == null) return;
+      var icon = L.divIcon({ className: "", html: '<div class="fpin">' + esc(it.ic) + "</div>", iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -13] });
+      var m = L.marker([it.lat, it.lon], { icon: icon, zIndexOffset: -200 }).addTo(foodLayer);
+      m.bindPopup(popupHtml({ name: it.name, note: [it.area, (it.price || "")].filter(Boolean).join(" · ") + (it.desc ? "。" + it.desc : ""), photo: it.photo, back: "food-" + gi + "-" + ii }), { maxWidth: 260, minWidth: 240 });
+      foodMarkers[gi + "-" + ii] = m;
+    });
+  });
+
+  /* back-to-plan buttons inside popups */
+  mapEl.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-back]");
+    if (!b) return;
+    var target = document.getElementById(b.getAttribute("data-back"));
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.classList.remove("flash"); void target.offsetWidth; target.classList.add("flash");
+    }
+  });
+
+  function toMap(after) {
+    var top = mapEl.getBoundingClientRect().top + window.scrollY - navH() - 10;
+    var far = Math.abs(window.scrollY - top) > 40;
+    window.scrollTo({ top: top, behavior: "smooth" });
+    setTimeout(after, far ? 450 : 0);
+  }
+
   /* tabs */
-  var tabs = document.getElementById("tabs");
-  var tabBtns = [];
+  var tabs = document.getElementById("tabs"), tabBtns = [], current = "all";
   function addTab(id, label, color) {
     var b = el("button", { class: "tab", type: "button", "aria-pressed": "false", style: color ? "--c:" + color : "" }, '<span class="dot"></span>' + esc(label));
-    b.addEventListener("click", function () { show(id, true); });
     b.dataset.id = id;
-    tabs.appendChild(b);
-    tabBtns.push(b);
+    b.addEventListener("click", function () { show(id, true); });
+    tabs.appendChild(b); tabBtns.push(b);
   }
   addTab("all", "全部", "#2f2b3a");
   T.days.forEach(function (d) { addTab(d.id, d.date + " " + d.dow, d.color); });
+  var foodBtn = el("button", { class: "tab food", type: "button", "aria-pressed": "true" }, "🍜 美食");
+  foodBtn.addEventListener("click", function () {
+    var on = foodBtn.getAttribute("aria-pressed") !== "true";
+    foodBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    if (on) foodLayer.addTo(map); else map.removeLayer(foodLayer);
+  });
+  tabs.appendChild(foodBtn);
 
-  var legendDays = document.getElementById("legend-days");
-  legendDays.innerHTML = T.days.map(function (d) { return '<span style="white-space:nowrap"><i style="border-top-color:' + d.color + '"></i>' + esc(d.date) + "</span>"; }).join(" ");
+  document.getElementById("legend-days").innerHTML = T.days.map(function (d) { return '<span style="white-space:nowrap"><i style="border-top-color:' + d.color + '"></i>' + esc(d.date) + "</span>"; }).join(" ");
 
-  function show(id, scroll) {
+  function show(id, user) {
+    current = id;
     tabBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false"); });
     T.days.forEach(function (d) {
       var on = id === "all" || id === d.id;
@@ -87,8 +138,15 @@
       if (card) card.style.display = on ? "" : "none";
     });
     var b = id === "all" ? allBounds : boundsByDay[id];
-    if (b && b.isValid()) map.fitBounds(b, { padding: [28, 28], maxZoom: 15 });
-    if (scroll) { try { history.replaceState(null, "", id === "all" ? location.pathname : "#" + id); } catch (e) {} }
+    if (b && b.isValid()) map.fitBounds(b, { padding: [24, 24], maxZoom: 15 });
+    if (user) {
+      try { history.replaceState(null, "", id === "all" ? location.pathname : "#" + id); } catch (e) {}
+      var first = document.getElementById(id === "all" ? "days" : "day-" + id);
+      var bar = document.querySelector(".tabsbar");
+      if (first && bar && bar.getBoundingClientRect().top <= navH() + 2) {
+        window.scrollTo({ top: first.getBoundingClientRect().top + window.scrollY - navH() - bar.offsetHeight - 8, behavior: "smooth" });
+      }
+    }
   }
 
   /* day cards */
@@ -97,28 +155,28 @@
     var card = el("article", { class: "day", id: "day-" + d.id, style: "--c:" + d.color });
     card.appendChild(el("h3", null, '<span class="num">' + (di + 1) + "</span>" + esc(d.date + " " + d.dow + " · " + d.title)));
     if (d.theme) card.appendChild(el("p", { class: "theme" }, esc(d.theme)));
-    if (d.img) {
-      var im = el("img", { class: "hero-img", src: d.img.src, alt: d.img.alt || "", loading: "lazy" });
-      card.appendChild(im);
-    }
+    if (d.img) card.appendChild(el("img", { class: "hero-img", src: d.img.src, alt: d.img.alt || "", loading: "lazy" }));
     var ol = el("ol", { class: "stops" });
     d.stops.forEach(function (s, i) {
-      var li = el("li", { class: "stop", tabindex: "0" });
-      li.innerHTML = '<span class="time">' + esc(s.t) + '</span><span class="badge">' + (s.home ? "🏠" : LETTERS[i]) + '</span><span class="what"><b>' + esc(s.name) + "</b>" + (s.note ? '<span class="note">' + esc(s.note) + "</span>" : "") + "</span>";
+      var p = s.photo && PH[s.photo];
+      var li = el("li", { class: "stop", tabindex: "0", id: "stop-" + d.id + "-" + i });
+      li.innerHTML = '<span class="time">' + esc(s.t) + '</span><span class="badge">' + (s.home ? "🏠" : LETTERS[i]) + '</span><span class="what"><b>' + esc(s.name) + "</b>" + (s.note ? '<span class="note">' + esc(s.note) + "</span>" : "") + (s.lat != null ? '<span class="go">🗺️ 看地图' + (p ? "和照片" : "") + "</span>" : "") + "</span>" + (p ? '<img class="thumb" src="' + esc(p.src) + '" alt="" loading="lazy">' : "<span></span>");
       function go() {
         if (s.lat == null) return;
-        show(d.id, false);
-        map.flyTo([s.lat, s.lon], 16, { duration: 0.6 });
-        var m = markersByDay[d.id][i]; if (m) setTimeout(function () { m.openPopup(); }, 650);
-        if (window.matchMedia("(max-width: 860px)").matches) document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" });
+        if (current !== "all" && current !== d.id) show(d.id, false);
+        toMap(function () {
+          map.flyTo([s.lat, s.lon], 15.5, { duration: 0.6 });
+          var m = markersByDay[d.id][i];
+          if (m) setTimeout(function () { m.openPopup(); }, 650);
+        });
       }
       li.addEventListener("click", go);
       li.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
       ol.appendChild(li);
       var leg = d.legs && d.legs[i];
       if (leg && i < d.stops.length - 1) {
-        var icon = { walk: "🚶", subway: "🚇", bus: "🚌", ferry: "⛴️" }[leg.mode] || "➜";
-        var lg = el("li", { class: "leg " + (leg.mode === "walk" ? "walk" : "subway"), "aria-hidden": "false" });
+        var icon = { walk: "🚶", subway: "🚇", bus: "🚌", ferry: "⛴️", tram: "🚡" }[leg.mode] || "➜";
+        var lg = el("li", { class: "leg " + (leg.mode === "walk" ? "walk" : "subway") });
         lg.innerHTML = '<span></span><span class="rail"></span><span class="txt">' + icon + " " + LETTERS[i] + " → " + LETTERS[i + 1] + "　" + esc(leg.text || "") + "</span>";
         ol.appendChild(lg);
       }
@@ -130,7 +188,6 @@
 
   /* NYE */
   if (T.nye) {
-    var nye = document.getElementById("nye");
     var box = el("div", { class: "nye" });
     box.appendChild(el("h2", null, '<span class="emo">🎆</span>' + esc(T.nye.title)));
     box.appendChild(el("p", { class: "sub" }, esc(T.nye.sub)));
@@ -139,50 +196,27 @@
       ol2.appendChild(el("li", null, '<span class="t">' + esc(it.t) + '</span><span class="e">' + esc(it.e) + '</span><span class="d"><b>' + esc(it.title) + "</b><span>" + esc(it.desc) + "</span></span>"));
     });
     box.appendChild(ol2);
-    if (T.nye.warn) box.appendChild(el("div", { class: "warn" }, esc(T.nye.warn)));
-    nye.appendChild(box);
+    (T.nye.notes || []).forEach(function (n) { box.appendChild(el("div", { class: "warn" }, n)); });
+    document.getElementById("nye").appendChild(box);
   }
 
-  /* fun (pick list) */
+  /* fun */
   if (T.fun) {
     var fun = document.getElementById("fun");
-    fun.appendChild(el("h2", null, '<span class="emo">🎭</span>' + esc(T.fun.title)));
+    fun.appendChild(el("h2", null, '<span class="emo">🎡</span>' + esc(T.fun.title)));
     fun.appendChild(el("p", { class: "sub" }, esc(T.fun.intro)));
-    var picked = {};
-    try { picked = JSON.parse(localStorage.getItem("jnyc-picks") || "{}") || {}; } catch (e) { picked = {}; }
-    var grid = el("div", { class: "grid" });
-    var bar = el("div", { class: "pickbar" });
-    var count = el("span");
-    var copyBtn = el("button", { type: "button" }, "复制我的选择");
-    bar.appendChild(count); bar.appendChild(copyBtn);
-    function refresh() {
-      var n = Object.keys(picked).filter(function (k) { return picked[k]; }).length;
-      count.textContent = n ? "已选 " + n + " 个 ♡" : "点 ♡ 选你想去的";
-    }
-    T.fun.items.forEach(function (it) {
-      var c = el("div", { class: "card" });
-      c.innerHTML = '<div class="head"><span class="ic" style="--ic:' + (it.bg || "var(--soft)") + '">' + esc(it.ic) + "</span><div><h4>" + esc(it.name) + '</h4><div class="meta">' + esc(it.meta || "") + "</div></div></div><p>" + esc(it.desc) + '</p><div class="tags">' + (it.tags || []).map(function (t) { return '<span class="tag ' + (t.cls || "") + '">' + esc(t.t) + "</span>"; }).join("") + "</div>";
-      var h = el("button", { class: "heart", type: "button", "aria-pressed": picked[it.id] ? "true" : "false", "aria-label": "想去：" + it.name }, picked[it.id] ? "♥" : "♡");
-      h.addEventListener("click", function () {
-        picked[it.id] = !picked[it.id];
-        h.setAttribute("aria-pressed", picked[it.id] ? "true" : "false");
-        h.textContent = picked[it.id] ? "♥" : "♡";
-        try { localStorage.setItem("jnyc-picks", JSON.stringify(picked)); } catch (e) {}
-        refresh();
+    (T.fun.groups || []).forEach(function (g) {
+      fun.appendChild(el("h3", { style: "font-size:1.2rem;margin:24px 0 10px" }, esc(g.title)));
+      if (g.intro) fun.appendChild(el("p", { class: "muted small", style: "margin:-4px 0 12px" }, esc(g.intro)));
+      var grid = el("div", { class: "grid" });
+      g.items.forEach(function (it) {
+        var p = it.photo && PH[it.photo];
+        var c = el("div", { class: "card" });
+        c.innerHTML = (p ? '<img src="' + esc(p.src) + '" alt="" loading="lazy" style="border-radius:16px;aspect-ratio:16/9;object-fit:cover;width:100%;margin-bottom:4px">' : "") + '<div class="head"><span class="ic" style="--ic:' + (it.bg || "var(--soft)") + '">' + esc(it.ic) + "</span><div><h4>" + esc(it.name) + '</h4><div class="meta">' + esc(it.meta || "") + "</div></div></div><p>" + esc(it.desc) + '</p><div class="tags">' + tagsHtml(it.tags) + "</div>";
+        grid.appendChild(c);
       });
-      c.appendChild(h);
-      grid.appendChild(c);
+      fun.appendChild(grid);
     });
-    copyBtn.addEventListener("click", function () {
-      var names = T.fun.items.filter(function (it) { return picked[it.id]; }).map(function (it) { return it.name; });
-      var text = names.length ? "我想去：" + names.join("、") : "我还没选～";
-      function done() { copyBtn.textContent = "已复制 ✓"; setTimeout(function () { copyBtn.textContent = "复制我的选择"; }, 1600); }
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { prompt("复制下面这段发给我：", text); });
-      else prompt("复制下面这段发给我：", text);
-    });
-    refresh();
-    fun.appendChild(grid);
-    fun.appendChild(bar);
   }
 
   /* food */
@@ -190,20 +224,28 @@
     var food = document.getElementById("food");
     food.appendChild(el("h2", null, '<span class="emo">🍜</span>' + esc(T.food.title)));
     food.appendChild(el("p", { class: "sub" }, esc(T.food.intro)));
-    T.food.groups.forEach(function (g) {
+    T.food.groups.forEach(function (g, gi) {
       food.appendChild(el("h3", { style: "font-size:1.2rem;margin:26px 0 10px" }, esc(g.title)));
       if (g.intro) food.appendChild(el("p", { class: "muted small", style: "margin:-4px 0 12px" }, esc(g.intro)));
       var grid2 = el("div", { class: "grid" });
-      g.items.forEach(function (it) {
-        var c = el("div", { class: "card" });
-        c.innerHTML = '<div class="head"><span class="ic" style="--ic:' + (it.bg || "var(--soft)") + '">' + esc(it.ic) + "</span><div><h4>" + esc(it.name) + '</h4><div class="meta">' + esc(it.area || "") + "</div></div></div><p>" + esc(it.desc) + '</p><div class="tags">' + (it.tags || []).map(function (t) { return '<span class="tag ' + (t.cls || "") + '">' + esc(t.t) + "</span>"; }).join("") + "</div>";
+      g.items.forEach(function (it, ii) {
+        var c = el("div", { class: "card", id: "food-" + gi + "-" + ii, style: it.lat != null ? "cursor:pointer" : "" });
+        c.innerHTML = '<div class="head"><span class="ic" style="--ic:' + (it.bg || "var(--soft)") + '">' + esc(it.ic) + "</span><div><h4>" + esc(it.name) + '</h4><div class="meta">' + esc(it.area || "") + "</div></div></div><p>" + esc(it.desc) + '</p><div class="tags">' + tagsHtml(it.tags) + (it.lat != null ? '<span class="tag blue">🗺️ 地图</span>' : "") + "</div>";
+        if (it.lat != null) c.addEventListener("click", function () {
+          if (foodBtn.getAttribute("aria-pressed") !== "true") foodBtn.click();
+          toMap(function () {
+            map.flyTo([it.lat, it.lon], 16, { duration: 0.6 });
+            var m = foodMarkers[gi + "-" + ii];
+            if (m) setTimeout(function () { m.openPopup(); }, 650);
+          });
+        });
         grid2.appendChild(c);
       });
       food.appendChild(grid2);
     });
   }
 
-  /* tips + photos */
+  /* tips */
   if (T.tips) {
     var tips = document.getElementById("tips");
     tips.appendChild(el("h2", null, '<span class="emo">🧣</span>小贴士'));
@@ -212,20 +254,22 @@
       grid3.appendChild(el("div", { class: "card" }, '<div class="head"><span class="ic">' + esc(it.ic) + "</span><h4>" + esc(it.title) + "</h4></div><p>" + esc(it.text) + "</p>"));
     });
     tips.appendChild(grid3);
-    if (T.photos && T.photos.length) {
-      tips.appendChild(el("h3", { style: "font-size:1.2rem;margin:30px 0 10px" }, "📷 打卡清单"));
-      var ph = el("div", { class: "photos" });
-      T.photos.forEach(function (p) {
-        ph.appendChild(el("figure", null, '<img src="' + esc(p.src) + '" alt="' + esc(p.caption) + '" loading="lazy"><figcaption>' + esc(p.caption) + "</figcaption>"));
-      });
-      tips.appendChild(ph);
-    }
   }
-  if (T.credits) document.getElementById("credits").innerHTML = T.credits;
+
+  /* credits */
+  var credits = document.getElementById("credits");
+  var seen = {}, list = [];
+  Object.keys(PH).forEach(function (k) {
+    var p = PH[k]; if (!p) return;
+    var key = (p.artist || "") + "|" + (p.license || "");
+    if (seen[key]) return; seen[key] = 1;
+    list.push(esc(p.artist || "Wikimedia Commons") + (p.license ? "（" + esc(p.license) + "）" : ""));
+  });
+  credits.innerHTML = (T.credits || "") + (list.length ? "<br>照片来自 Wikimedia Commons，作者：" + list.join("、") : "");
 
   /* initial view */
   var start = (location.hash || "").slice(1);
   var startId = layers[start] ? start : "all";
   show(startId, false);
-  window.addEventListener("load", function () { map.invalidateSize(); show(startId, false); });
+  window.addEventListener("load", function () { setNavVar(); map.invalidateSize(); show(startId, false); });
 })();
