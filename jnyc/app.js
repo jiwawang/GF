@@ -90,6 +90,27 @@
     });
   });
 
+  /* safety layer: zones from the safety post the user shared, shaded by 2026 NYPD data */
+  var SAFE = {
+    high: { color: "#d92d3a", weight: 1.5, fillColor: "#e5484d", fillOpacity: 0.3, label: "帖子说别去 · 数据也偏高" },
+    mid: { color: "#e5484d", weight: 1.5, fillColor: "#e5484d", fillOpacity: 0.14, label: "帖子说别去 · 数据中等" },
+    low: { color: "#e5484d", weight: 2.5, dashArray: "7 7", fillColor: "#e5484d", fillOpacity: 0.02, label: "帖子说别去 · 数据不支持" },
+    warn: { color: "#e07b00", weight: 2.5, dashArray: "2 7", fillColor: "#f59f00", fillOpacity: 0.08, label: "要注意" }
+  };
+  var safeLayer = L.featureGroup();
+  function safePopup(z) {
+    var s = SAFE[z.level];
+    return '<div class="pop"><div class="pb"><span class="pk" style="background:' + s.color + '">' + esc(s.label) + '</span><span class="pt">' + esc(z.name) + "</span>" +
+      '<span class="pn">💬 ' + esc(z.post) + '</span><span class="pn">📊 ' + esc(z.data) + '</span><span class="pn">🐥 ' + esc(z.take) + "</span></div></div>";
+  }
+  (T.safety ? T.safety.zones : []).forEach(function (z) {
+    var s = SAFE[z.level];
+    var poly = L.polygon(z.rings, { color: s.color, weight: s.weight, dashArray: s.dashArray || null, fillColor: s.fillColor, fillOpacity: s.fillOpacity, lineJoin: "round" }).addTo(safeLayer);
+    poly.bindPopup(safePopup(z), { maxWidth: 280, minWidth: 250 });
+    poly.bindTooltip(esc(z.name), { sticky: true });
+  });
+  function safeToBack() { safeLayer.eachLayer(function (l) { l.bringToBack(); }); }
+
   /* back-to-plan buttons inside popups */
   mapEl.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("button[data-back]");
@@ -125,6 +146,23 @@
     if (on) foodLayer.addTo(map); else map.removeLayer(foodLayer);
   });
   tabs.appendChild(foodBtn);
+  var legendSafe = document.getElementById("legend-safe");
+  if (T.safety && legendSafe) {
+    legendSafe.innerHTML = ["high", "mid", "low", "warn"].map(function (k) {
+      var s = SAFE[k];
+      var sw = k === "high" || k === "mid" ? "background:" + (k === "high" ? "rgba(229,72,77,.45)" : "rgba(229,72,77,.2)") + ";border:1.5px solid " + s.color : "border:2px " + (k === "low" ? "dashed" : "dotted") + " " + s.color + (k === "warn" ? ";background:rgba(245,159,0,.12)" : "");
+      return '<span><b class="sw" style="' + sw + '"></b>' + esc(k === "warn" ? "要注意：人多易被偷 / 公园日落后" : s.label) + "</span>";
+    }).join("") + '<span class="muted">点色块看数据和说明</span><span class="src">' + esc(T.safety.source) + "</span>";
+    var safeBtn = el("button", { class: "tab safe", type: "button", "aria-pressed": "false" }, "⚠️ 安全");
+    var setSafe = function (on) {
+      safeBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      legendSafe.classList.toggle("on", on);
+      if (on) { safeLayer.addTo(map); safeToBack(); } else map.removeLayer(safeLayer);
+    };
+    safeBtn.addEventListener("click", function () { setSafe(safeBtn.getAttribute("aria-pressed") !== "true"); });
+    tabs.appendChild(safeBtn);
+    setSafe(true);
+  }
 
   document.getElementById("legend-days").innerHTML = T.days.map(function (d) { return '<span style="white-space:nowrap"><i style="border-top-color:' + d.color + '"></i>' + esc(d.date) + "</span>"; }).join(" ");
 
@@ -134,6 +172,7 @@
     T.days.forEach(function (d) {
       var on = id === "all" || id === d.id;
       if (on) layers[d.id].addTo(map); else map.removeLayer(layers[d.id]);
+      if (map.hasLayer(safeLayer)) safeToBack();
       var card = document.getElementById("day-" + d.id);
       if (card) card.style.display = on ? "" : "none";
     });

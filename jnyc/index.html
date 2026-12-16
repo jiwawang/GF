@@ -77,6 +77,14 @@ nav.top a:hover { border-color: var(--pink); }
 .tab[aria-pressed="true"] { border-color: var(--c, var(--ink)); background: color-mix(in srgb, var(--c, #999) 12%, white); }
 .tab.food { padding-left: 12px; }
 .tab.food[aria-pressed="true"] { border-color: #ff9f43; background: #fff1de; }
+.tab.safe { padding-left: 12px; }
+.tab.safe[aria-pressed="true"] { border-color: #e5484d; background: #ffe9ea; }
+.legend-safe { display: none; flex-wrap: wrap; gap: 6px 14px; font-size: .82rem; color: var(--ink-2); margin: 8px 4px 0; padding: 10px 12px; border-radius: 16px; background: #fff5f5; }
+.legend-safe.on { display: flex; }
+.legend-safe .sw { display: inline-block; width: 18px; height: 12px; border-radius: 4px; vertical-align: middle; margin-right: 6px; box-sizing: border-box; }
+.legend-safe .src { flex-basis: 100%; font-size: .72rem; color: #a49fb0; }
+.pop .pk { display: inline-block; color: #fff; font-size: .72rem; font-weight: 800; border-radius: 999px; padding: 1px 9px; margin-bottom: 4px; }
+.pop .pn + .pn { margin-top: 5px; }
 
 #days { max-width: 860px; margin: 0 auto; }
 
@@ -181,7 +189,7 @@ footer a { color: var(--ink-2); }
 <main class="wrap">
   <section id="plan">
     <h2><span class="emo">🗺️</span>每天的路线</h2>
-    <p class="sub">字母是顺序：A → B → C。点行程里的任意一站，会回到地图看它长什么样；🍜 是推荐的吃饭地方。</p>
+    <p class="sub">字母是顺序：A → B → C。点行程里的任意一站，会回到地图看它长什么样；🍜 是推荐的吃饭地方；⚠️ 红色和橙色是要少去或要小心的街区，点一下能看数据。</p>
     <div id="map" role="region" aria-label="路线地图"></div>
     <div class="legend">
       <span><i></i>步行</span>
@@ -189,6 +197,7 @@ footer a { color: var(--ink-2); }
       <span><span class="fpin" style="display:inline-grid;width:18px;height:18px;font-size:10px;vertical-align:middle;margin-right:4px">🍜</span>美食</span>
       <span id="legend-days"></span>
     </div>
+    <div class="legend-safe" id="legend-safe"></div>
     <div class="tabsbar"><div class="tabs" id="tabs" role="group" aria-label="选择日期"></div></div>
     <div id="days"></div>
   </section>
