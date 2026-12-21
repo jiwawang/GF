@@ -1,5 +1,19 @@
 [
  {
+  "id": "exp002_grid",
+  "kind": "grid",
+  "dir": "data/exp002_grid/",
+  "title": "EXP-002 尝试 02：有效 batch × 学习率（20 万对，1 个 epoch）",
+  "description": "给第一阶段选有效 batch 和学习率。训练数据是 PathGen 的 20 万对（不含验证集那 20 张玻片），每次训练 1 个 epoch，2 个节点 × 2 张卡。有效 batch 32、64、128、256 各试三档学习率（中心值从 3e-4 起，batch 每翻一倍乘 1.7，相邻两档差 2 倍）；batch 32、3e-4 另跑两个种子，估计随机波动。选定 batch 和学习率之后，下一步比数据量，再比 epoch。"
+ },
+ {
+  "id": "exp002_trial01",
+  "dir": "data/exp002_trial01/",
+  "title": "EXP-002 尝试 01：20 万对 × 10 个 epoch",
+  "description": "老师 12-17 把 EXP-002 改成结果导向：把 projector 训练充分，判据是最终那次训练的验证 loss 在最后约 20% 持平、不回升。这一次用 20 万对训练 10 个 epoch（有效 batch 32，学习率 3e-4，2 个节点 × 2 张卡）：验证 loss 在第 4 个 epoch 左右最低，之后回升，不满足判据，所以先回头选 batch 和学习率（尝试 02）。",
+  "loss_note": "横轴是 epoch（走完一遍训练集算 1，每个 epoch 6,250 步）。每 25 步记一次，图上每 125 步取一个点。验证 loss 每次只用验证集里的 200 对，所以有些抖动。"
+ },
+ {
   "id": "stage1",
   "dir": "data/stage1/",
   "title": "第一阶段：只训 projector（PathGen 子集，1.8 万对）",

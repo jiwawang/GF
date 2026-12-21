@@ -10,12 +10,17 @@
   --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #667085; --line: #e4e7ec;
   --accent: #2f6fde; --accent2: #d9480f; --accent3: #2b8a3e; --warn: #b54708; --bad: #c01048;
   --chip: #eef2f7;
+  /* EXP-002 grid: one blue ramp, more contrast = larger batch / larger learning rate (validated ordinal ramps) */
+  --b1: #84b9f3; --b2: #338ced; --b3: #1b64be; --b4: #0e3d7e;
+  --r1: #84b9f3; --r2: #519ced; --r3: #257de0; --r4: #1b64be; --r5: #0e3d7e;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #12151b; --card: #1a1f27; --text: #e6e9ef; --muted: #98a2b3; --line: #2b323d;
     --accent: #6ea1ff; --accent2: #ff8a50; --accent3: #5cc277; --warn: #f5a524; --bad: #f97066;
     --chip: #232a35;
+    --b1: #1757ac; --b2: #257de0; --b3: #6aabf1; --b4: #b6d5f8;
+    --r1: #1757ac; --r2: #2370cd; --r3: #338ced; --r4: #6aabf1; --r5: #b6d5f8;
   }
 }
 * { box-sizing: border-box; }
@@ -45,7 +50,7 @@ h3 { font-size: 16px; margin: 22px 0 8px; }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 14px; }
 .controls input[type=range] { flex: 1; min-width: 180px; }
 .controls label { font-size: 14px; color: var(--muted); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 14px; }
 .card { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
 .card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--chip); cursor: zoom-in; }
 .card .body { padding: 10px 12px 12px; font-size: 14px; }
@@ -63,12 +68,25 @@ table.cfg td:first-child { color: var(--muted); }
 #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; z-index: 9; cursor: zoom-out; }
 #zoom img { max-width: 92vw; max-height: 92vh; }
 footer { color: var(--muted); font-size: 13px; text-align: center; }
+.multi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 720px) { .multi { grid-template-columns: minmax(0, 1fr); } }
+.multi .panel { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.multi .panel h4 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+.multi .chart-box { height: 220px; }
+.table-wrap { overflow-x: auto; }
+table.runs { border-collapse: collapse; font-size: 14px; width: 100%; font-variant-numeric: tabular-nums; }
+table.runs th, table.runs td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+table.runs th { color: var(--muted); font-weight: 500; }
+table.runs th:nth-child(4), table.runs td:nth-child(4) { text-align: left; }
+table.runs td.best { font-weight: 700; }
+ul.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
 </style>
 </head>
 <body>
 <main>
   <h1>病理 VLM 训练</h1>
-  <p class="sub">CONCH 视觉塔 + OLMo-2 1B，PathGen 数据。实验分支 <code>exp/pathology-stage1</code>，老师尚未布置，结果仅供参考。页面每分钟自动刷新。</p>
+  <p class="sub">CONCH 视觉塔 + OLMo-2 1B，PathGen 数据。上面两节是老师布置的 EXP-002（把第一阶段的 projector 训练充分）；
+    下面两节是 11 月没有布置的探索实验（分支 <code>exp/pathology-stage1</code>），仅供参考。页面每分钟自动刷新。</p>
   <div id="stages"></div>
   <footer id="foot"></footer>
 </main>
@@ -142,19 +160,23 @@ function renderStage(st, el, d) {
       <div data-f="err"></div>
       <h3>Loss 曲线</h3>
       <div class="chart-box"><canvas data-f="loss"></canvas></div>
-      <p class="note">横轴是 epoch（走完一遍训练集算 1）。实线是每次评估时取前几个 batch 算的 loss；
-        方点是在整个验证集上算的 loss（训练前一次，之后每个 epoch 结束一次）。</p>
+      <p class="note">${esc(st.loss_note || "横轴是 epoch（走完一遍训练集算 1）。实线是每次评估时取前几个 batch 算的 loss；" +
+        "方点是在整个验证集上算的 loss（训练前一次，之后每个 epoch 结束一次）。")}</p>
+      <div data-f="speedsec">
       <h3>速度：时间花在哪</h3>
       <div class="chart-box" style="height:240px"><canvas data-f="speed"></canvas></div>
       <p class="note">每隔 25 步记一次。蓝线是每步耗时（左轴）；橙线是其中等数据的比例（右轴），
         越接近 0 说明读图不是瓶颈、时间都花在显卡计算上；绿线是显卡利用率（右轴）。数据根在节点本地盘上。</p>
+      </div>
       <h3>学习率</h3>
       <div class="chart-box" style="height:180px"><canvas data-f="lr"></canvas></div>
+      <div data-f="samplesec">
       <h3>固定验证图上的生成结果</h3>
       <p class="note">同一组验证图，每隔一段训练让模型看图回答一次（贪心解码）。拖动滑块看不同训练阶段的回答；
         "训练前"是 projector 还没训练时的回答。</p>
       <div class="controls"><label data-f="steplabel"></label><input type="range" data-f="slider" min="0" max="0" value="0"></div>
       <div class="grid" data-f="grid"></div>
+      </div>
       <h3>设置</h3>
       <table class="cfg" data-f="cfg"></table>`;
     body.dataset.built = "1";
@@ -168,7 +190,8 @@ function renderStage(st, el, d) {
   const stats = [
     ["最近的训练 loss", num(lastM.train_loss)],
     ["最近的验证 loss", num(lastM.val_loss)],
-    ["整个验证集 loss", num(lastV.val_loss_full)],
+    s.best_val ? ["最低的验证 loss", `${num(s.best_val.val_loss)}（第 ${s.best_val.step.toLocaleString()} 步）`]
+      : ["整个验证集 loss", num(lastV.val_loss_full)],
     ["每步耗时", s.sec_per_step ? s.sec_per_step.toFixed(2) + " 秒" : "—"],
     ["等数据的比例", s.data_wait_frac != null ? (100 * s.data_wait_frac).toFixed(1) + "%" : "—"],
     ["显卡利用率", s.gpu_util != null ? s.gpu_util.toFixed(0) + "%" : "—"],
@@ -177,15 +200,20 @@ function renderStage(st, el, d) {
     ["状态更新于", ago(s.updated_at)],
     ["网页同步于", ago(d.synced_at)],
   ];
+  // A finished run copied from logs has no live speed data: leave out the tiles it cannot fill.
+  const shown = (d.throughput || []).length ? stats : stats.filter(([, v]) => v !== "—");
   body.querySelector('[data-f="stats"]').innerHTML =
-    stats.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+    shown.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
   body.querySelector('[data-f="err"]').innerHTML = s.phase === "failed"
     ? `<h3>出错信息</h3><div class="err">${esc(s.error)}\n\n${esc(s.traceback || "")}</div>` : "";
 
   drawLoss(st.id, body, d, spe);
   drawLr(st.id, body, d);
-  drawSpeed(st.id, body, d);
-  drawSamples(st.id, body, d);
+  const hasSpeed = (d.throughput || []).length > 0, hasSamples = ((d.samples || {}).steps || []).length > 0;
+  body.querySelector('[data-f="speedsec"]').hidden = !hasSpeed;
+  body.querySelector('[data-f="samplesec"]').hidden = !hasSamples;
+  if (hasSpeed) drawSpeed(st.id, body, d);
+  if (hasSamples) drawSamples(st.id, body, d);
 
   const cfg = [
     ["数据", s.data_root], ["训练集 / 验证集", s.train_size != null ? `${s.train_size} / ${s.val_size} 对` : "—"],
@@ -221,6 +249,7 @@ function drawLoss(id, body, d, spe) {
   const key = id + "-loss";
   if (charts[key]) { charts[key].data.datasets.forEach((x, i) => x.data = ds[i].data); charts[key].update(); return; }
   const opts = baseOpts("epoch");
+  opts.plugins.legend.labels.filter = (item, data) => data.datasets[item.datasetIndex].data.length > 0;
   opts.plugins.tooltip = { callbacks: { title: items => {
     const x = items[0].parsed.x; return `epoch ${x.toFixed(2)}` + (spe ? `（第 ${Math.round(x * spe)} 步）` : "");
   } } };
@@ -283,6 +312,159 @@ function drawSamples(id, body, d) {
   paint();
 }
 
+// ---------- EXP-002 grid: effective batch x learning rate ----------
+const STATE = { done: "已完成", running: "训练中", queued: "排队中", failed: "失败" };
+const BATCHES = [32, 64, 128, 256];
+function fmtLR(v) {
+  const e = Math.floor(Math.log10(v) + 1e-9);
+  return `${+(v / 10 ** e).toFixed(2)}e${e}`;
+}
+// Writes a dataset's `directLabel` right of its last point, in text ink (the line carries the colour).
+const directLabels = {
+  id: "directLabels",
+  afterDatasetsDraw(chart) {
+    const ctx = chart.ctx;
+    ctx.save();
+    ctx.font = "12px " + getComputedStyle(document.body).fontFamily;
+    ctx.fillStyle = css("--text");
+    ctx.textBaseline = "middle";
+    chart.data.datasets.forEach((ds, i) => {
+      const pts = chart.getDatasetMeta(i).data;
+      if (!ds.directLabel || !chart.isDatasetVisible(i) || !pts.length) return;
+      const p = pts[pts.length - 1];
+      ctx.fillText(ds.directLabel, p.x + 9, p.y);
+    });
+    ctx.restore();
+  }
+};
+
+function renderGrid(st, el, g) {
+  const badge = el.querySelector('[data-f="badge"]');
+  const body = el.querySelector('[data-f="body"]');
+  if (!g) { badge.textContent = "读不到数据"; badge.className = "badge bad"; return; }
+  const runs = g.runs || [];
+  const done = runs.filter(r => r.state === "done");
+  const running = runs.find(r => r.state === "running");
+  const finished = !running && runs.every(r => r.state === "done" || r.state === "failed");
+  badge.textContent = finished ? "已完成" : `进行中：${done.length} / ${g.planned} 次训练已完成`;
+  badge.className = "badge " + (finished ? "done" : "run");
+  if (!body.dataset.built) {
+    body.innerHTML = `
+      <div class="note" data-f="progtxt"></div>
+      <div class="bar"><div data-f="bar"></div></div>
+      <div class="stats" data-f="stats"></div>
+      <h3>训练完时的验证 loss 与学习率</h3>
+      <div class="chart-box"><canvas data-f="final"></canvas></div>
+      <p class="note">每条线是一种有效 batch（颜色越深 batch 越大），点是这个 batch 下每个学习率训练完（第 6,250 步）时
+        在全部 1,000 对验证集上的 loss。空心点是 batch 32、学习率 3e-4 换种子 1、2 重跑的结果，用来看随机波动有多大。横轴按对数画。</p>
+      <h3>验证 loss 曲线</h3>
+      <div class="multi" data-f="curves"></div>
+      <p class="note">每个小图是一种有效 batch，颜色越深学习率越大，虚线是换了种子的重跑。每 625 步记一次，验证 loss 用全部 1,000 对。
+        四个小图纵轴相同，可以直接比高低。</p>
+      <h3>每次训练</h3>
+      <div class="table-wrap"><table class="runs" data-f="table"></table></div>
+      <p class="note">每个 batch 里训练完时验证 loss 最低的一行加粗。纯训练每秒对数不含评估和存 checkpoint 的时间。</p>
+      <h3>怎么选（开跑前定好的规则）</h3>
+      <ul class="rules">
+        <li>比的是训练完（第 6,250 步，1 个 epoch）时在全部 1,000 对验证集上的 loss。</li>
+        <li>batch 32、学习率 3e-4 跑三个种子，它们的标准差记为 s。两个结果相差不到 2s 就算一样；一样时选大的 batch。</li>
+        <li>某个 batch 最好的学习率落在三档的边上时，自动往外补跑一档；补完还在边上，就停下来商量。</li>
+        <li>loss 曲线、把图换掉的对照和生成的描述只用来检查有没有异常，不参与选择。</li>
+      </ul>`;
+    body.dataset.built = "1";
+  }
+  const maxSteps = g.max_steps || 6250;
+  const lastPoint = r => (r && r.curve && r.curve.length) ? r.curve[r.curve.length - 1] : null;
+  const runStep = lastPoint(running) ? lastPoint(running).step : 0;
+  const where = runStep ? `（第 ${runStep.toLocaleString()} / ${maxSteps.toLocaleString()} 步）` : "（还没到第一个记录点）";
+  body.querySelector('[data-f="progtxt"]').textContent = `已完成 ${done.length} / ${g.planned} 次训练` +
+    (running ? `；正在跑 batch ${running.batch}、学习率 ${fmtLR(running.lr)}${running.seed ? `、种子 ${running.seed}` : ""}${where}` : "") +
+    "。另有最多 4 次边界补跑不在其中。";
+  body.querySelector('[data-f="bar"]').style.width = (100 * (done.length + (running ? runStep / maxSteps : 0)) / g.planned) + "%";
+  const best = done.filter(r => r.seed === 0).sort((a, b) => a.val_loss - b.val_loss)[0];
+  const times = done.map(r => r.total_s).sort((a, b) => a - b);
+  const stats = [
+    ["已完成", `${done.length} / ${g.planned} 次`],
+    ["目前最低的验证 loss", best ? `${num(best.val_loss)}（batch ${best.batch}、${fmtLR(best.lr)}）` : "—"],
+    ["每次训练用时（中位数）", times.length ? fmtDur(times[Math.floor(times.length / 2)]) : "—"],
+    ["网页同步于", ago(g.synced_at)],
+  ];
+  body.querySelector('[data-f="stats"]').innerHTML =
+    stats.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  drawGridFinal(st.id, body, runs);
+  drawGridCurves(st.id, body, runs);
+
+  const bestOf = {};
+  done.filter(r => r.seed === 0).forEach(r => { if (!bestOf[r.batch] || r.val_loss < bestOf[r.batch].val_loss) bestOf[r.batch] = r; });
+  const rows = [...runs].sort((x, y) => x.batch - y.batch || x.lr - y.lr || x.seed - y.seed);
+  body.querySelector('[data-f="table"]').innerHTML =
+    "<tr><th>有效 batch</th><th>学习率</th><th>种子</th><th>状态</th><th>训练 loss</th><th>验证 loss</th><th>纯训练每秒对数</th><th>用时</th></tr>" +
+    rows.map(r => {
+      const fin = r.state === "done";
+      const state = r.state === "running" && lastPoint(r) ? `训练中（第 ${lastPoint(r).step.toLocaleString()} 步）` : (STATE[r.state] || r.state);
+      return `<tr><td>${r.batch}</td><td>${fmtLR(r.lr)}</td><td>${r.seed}</td><td>${state}</td>` +
+        `<td>${fin ? num(r.train_loss) : "—"}</td><td class="${bestOf[r.batch] === r ? "best" : ""}">${fin ? num(r.val_loss) : "—"}</td>` +
+        `<td>${fin ? r.pairs_per_s.toFixed(1) : "—"}</td><td>${fin ? fmtDur(r.total_s) : "—"}</td></tr>`;
+    }).join("");
+}
+
+function drawGridFinal(id, body, runs) {
+  const ds = BATCHES.map((b, i) => {
+    const color = css(`--b${i + 1}`);
+    const data = runs.filter(r => r.state === "done" && r.batch === b && r.seed === 0)
+      .sort((x, y) => x.lr - y.lr).map(r => ({ x: r.lr, y: r.val_loss, r }));
+    return { label: `batch ${b}`, directLabel: `batch ${b}`, data, borderColor: color, backgroundColor: color,
+      showLine: true, borderWidth: 2, pointRadius: 5, pointHoverRadius: 7 };
+  });
+  ds.push({ label: "batch 32 换种子", data: runs.filter(r => r.state === "done" && r.seed !== 0).map(r => ({ x: r.lr, y: r.val_loss, r })),
+    borderColor: css("--b1"), backgroundColor: "transparent", showLine: false, borderWidth: 2, pointRadius: 6, pointHoverRadius: 8 });
+  const key = id + "-final";
+  if (charts[key]) { charts[key].data.datasets.forEach((x, i) => x.data = ds[i].data); charts[key].update(); return; }
+  const opts = baseOpts("学习率（对数刻度）");
+  Object.assign(opts.scales.x, { type: "logarithmic", min: 6e-5, max: 7e-3,
+    afterBuildTicks: axis => { axis.ticks = [1e-4, 2e-4, 5e-4, 1e-3, 2e-3, 5e-3].map(value => ({ value })); } });
+  opts.scales.x.ticks.callback = v => fmtLR(v);
+  opts.scales.y.title = { display: true, text: "验证 loss", color: css("--muted") };
+  opts.layout = { padding: { right: 70 } };
+  opts.plugins.legend.labels.filter = (item, data) => data.datasets[item.datasetIndex].data.length > 0;
+  opts.plugins.tooltip = { callbacks: { label: c => { const r = c.raw.r;
+    return `batch ${r.batch}、学习率 ${fmtLR(r.lr)}${r.seed ? `、种子 ${r.seed}` : ""}：验证 loss ${num(r.val_loss)}`; } } };
+  charts[key] = new Chart(body.querySelector('[data-f="final"]'), { type: "scatter", data: { datasets: ds }, options: opts, plugins: [directLabels] });
+}
+
+function drawGridCurves(id, body, runs) {
+  const box = body.querySelector('[data-f="curves"]');
+  if (!box.dataset.built) {
+    box.innerHTML = BATCHES.map(b => `<div class="panel"><h4>batch ${b}</h4>` +
+      `<div class="chart-box"><canvas data-b="${b}"></canvas></div><div class="note" data-e="${b}"></div></div>`).join("");
+    box.dataset.built = "1";
+  }
+  const withCurve = runs.filter(r => r.curve && r.curve.length);
+  const ys = withCurve.flatMap(r => r.curve.map(p => p.val_loss));
+  const yMin = ys.length ? Math.floor(Math.min(...ys) * 20) / 20 : 1.3;
+  const yMax = ys.length ? Math.ceil(Math.max(...ys) * 20) / 20 : 2.0;
+  BATCHES.forEach(b => {
+    // Ramp step by learning-rate rank among this batch's planned runs, so a run keeps its colour as others finish.
+    const lrs = [...new Set(runs.filter(r => r.batch === b).map(r => r.lr))].sort((x, y) => x - y);
+    const step = lr => lrs.length <= 1 ? 3 : 1 + Math.round(lrs.indexOf(lr) * 4 / (lrs.length - 1));
+    const mine = withCurve.filter(r => r.batch === b).sort((x, y) => x.lr - y.lr || x.seed - y.seed);
+    const ds = mine.map(r => ({
+      label: `${fmtLR(r.lr)}${r.seed ? `（种子 ${r.seed}）` : ""}${r.state === "running" ? "（训练中）" : ""}`,
+      data: r.curve.map(p => ({ x: p.step, y: p.val_loss })), borderColor: css(`--r${step(r.lr)}`),
+      backgroundColor: css(`--r${step(r.lr)}`), borderDash: r.seed ? [6, 4] : [], borderWidth: 2, pointRadius: 2.5 }));
+    box.querySelector(`[data-e="${b}"]`).textContent = mine.length ? "" : "这个 batch 还没有曲线。";
+    const key = `${id}-curve-${b}`;
+    if (charts[key]) charts[key].destroy();
+    const opts = baseOpts("步数");
+    Object.assign(opts.scales.x, { min: 0, max: 6250 });
+    Object.assign(opts.scales.y, { min: yMin, max: yMax });
+    opts.plugins.legend.labels.boxWidth = 18;
+    opts.plugins.tooltip = { callbacks: { label: c => `${c.dataset.label}：${num(c.parsed.y)}` } };
+    charts[key] = new Chart(box.querySelector(`canvas[data-b="${b}"]`), { type: "line", data: { datasets: ds }, options: opts });
+  });
+}
+
+let scrolledToHash = false;
 async function refresh() {
   let stages;
   try { stages = await getJSON("data/stages.json"); }
@@ -291,11 +473,22 @@ async function refresh() {
   for (const st of stages) {
     let el = document.getElementById("stage-" + st.id);
     if (!el) { el = stageShell(st); root.appendChild(el); }
+    if (st.kind === "grid") {
+      let g = null;
+      try { g = await getJSON(st.dir + "grid.json"); } catch (e) { /* not synced yet */ }
+      renderGrid(st, el, g);
+      continue;
+    }
     let d = { status: null, dir: st.dir };
     try { Object.assign(d, await getJSON(st.dir + "live.json")); } catch (e) { /* not started yet */ }
     renderStage(st, el, d);
   }
   document.getElementById("foot").textContent = "页面刷新于 " + new Date().toLocaleTimeString();
+  if (!scrolledToHash && location.hash) {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target) target.scrollIntoView();
+    scrolledToHash = true;
+  }
 }
 document.addEventListener("click", e => {
   const z = document.getElementById("zoom");
