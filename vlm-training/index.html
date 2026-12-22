@@ -484,7 +484,7 @@ function renderSizes(st, el, d) {
   if (!d) { badge.textContent = "读不到数据"; badge.className = "badge bad"; return; }
   const runs = d.runs || [];
   const done = runs.filter(r => r.state === "done");
-  const running = runs.find(r => r.state === "running");
+  const running = runs.filter(r => r.state === "running");
   badge.textContent = SIZE_PHASE[d.phase] || d.phase;
   badge.className = "badge " + (d.phase === "done" ? "done" : (d.phase === "held" || d.phase === "failed") ? "bad" : "run");
   if (!body.dataset.built) {
@@ -507,7 +507,7 @@ function renderSizes(st, el, d) {
         <li>比的是每次训练最后一个 checkpoint 在全部 1,000 对验证集上的 loss（离线算）。随机波动沿用尝试 02：三个种子标准差的两倍，0.023。</li>
         <li>全量这次最后 20% 持平、不回升，并且比 80 万低不到 0.023：它就是最终那次训练。</li>
         <li>全量比 80 万低 0.023 以上，或者最后一段还在明显下降：再跑全量 × 2 个 epoch。</li>
-        <li>40 万、80 万跑完后各检查一次：训练失败，或者比更小的数据量高 0.023 以上，就挂起后面的任务，先商量。</li>
+        <li>40 万跑完后检查一次：训练失败，或者比 20 万高 0.023 以上，就挂起后面的任务，先商量。</li>
       </ul>`;
     body.dataset.built = "1";
   }
@@ -517,8 +517,9 @@ function renderSizes(st, el, d) {
   let txt;
   if (d.phase === "local_data") {
     txt = "正在把数据池复制到两个节点的本地盘" + (d.local && d.local.shards ? `（约 ${d.local.shards} / ${d.local.total} 个包）` : "") + "，之后开始训练。";
-  } else if (running) {
-    txt = `已完成 ${done.length} / ${runs.length} 次训练；正在跑 ${SIZE_LABEL[running.size]}（第 ${lastStep(running).toLocaleString()} / ${running.max_steps.toLocaleString()} 步）。`;
+  } else if (running.length) {
+    txt = `已完成 ${done.length} / ${runs.length} 次训练；正在跑 ` +
+      running.map(r => `${SIZE_LABEL[r.size]}（第 ${lastStep(r).toLocaleString()} / ${r.max_steps.toLocaleString()} 步）`).join("、") + "。";
   } else if (d.phase === "analysis") {
     txt = "三次训练都已完成，正在做离线分析。";
   } else if (d.phase === "held") {
@@ -533,7 +534,7 @@ function renderSizes(st, el, d) {
   const speeds = done.map(r => r.pairs_per_s).sort((a, b) => a - b);
   const stats = [
     ["已完成", `${done.length} / ${runs.length} 次`],
-    ["正在跑", running ? `${SIZE_LABEL[running.size]}，${(100 * lastStep(running) / running.max_steps).toFixed(0)}%` : "—"],
+    ["正在跑", running.length ? running.map(r => `${SIZE_LABEL[r.size]} ${(100 * lastStep(r) / r.max_steps).toFixed(0)}%`).join("，") : "—"],
     ["纯训练每秒对数", speeds.length ? speeds[Math.floor(speeds.length / 2)].toFixed(1) : "—"],
     ["网页同步于", ago(d.synced_at)],
   ];
