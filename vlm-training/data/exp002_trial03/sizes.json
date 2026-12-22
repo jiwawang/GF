@@ -1,9 +1,9 @@
 {
- "synced_at": "2026-12-22T21:48:50+00:00",
- "remote_time": "2026-12-22T21:48:50Z",
+ "synced_at": "2026-12-22T21:49:08+00:00",
+ "remote_time": "2026-12-22T21:49:09Z",
  "phase": "local_data",
  "local": {
-  "shards": 37,
+  "shards": 38,
   "total": 181,
   "passed": false
  },
