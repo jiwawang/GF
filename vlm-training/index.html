@@ -86,7 +86,7 @@ ul.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; 
 <body>
 <main>
   <h1>病理 VLM 训练</h1>
-  <p class="sub">CONCH 视觉塔 + OLMo-2 1B，PathGen 数据。上面两节是老师布置的 EXP-002（把第一阶段的 projector 训练充分）；
+  <p class="sub">CONCH 视觉塔 + OLMo-2 1B，PathGen 数据。上面三节是老师布置的 EXP-002（把第一阶段的 projector 训练充分）；
     下面两节是 11 月没有布置的探索实验（分支 <code>exp/pathology-stage1</code>），仅供参考。页面每分钟自动刷新。</p>
   <div id="stages"></div>
   <footer id="foot"></footer>
@@ -473,6 +473,122 @@ function drawGridCurves(id, body, runs) {
   });
 }
 
+// EXP-002 trial 03: training data size at effective batch 64 and learning rate 1e-3.
+const SIZE_LABEL = { "200k": "20 万对", "400k": "40 万对", "800k": "80 万对", "full": "全量 160 万对" };
+const SIZE_PHASE = { queued: "排队中", local_data: "准备数据", training: "训练中", analysis: "离线分析中",
+  done: "已完成", held: "已挂起", failed: "准备数据失败" };
+const SIZE_STATE = { ...STATE, held: "已挂起" };
+function renderSizes(st, el, d) {
+  const badge = el.querySelector('[data-f="badge"]');
+  const body = el.querySelector('[data-f="body"]');
+  if (!d) { badge.textContent = "读不到数据"; badge.className = "badge bad"; return; }
+  const runs = d.runs || [];
+  const done = runs.filter(r => r.state === "done");
+  const running = runs.find(r => r.state === "running");
+  badge.textContent = SIZE_PHASE[d.phase] || d.phase;
+  badge.className = "badge " + (d.phase === "done" ? "done" : (d.phase === "held" || d.phase === "failed") ? "bad" : "run");
+  if (!body.dataset.built) {
+    body.innerHTML = `
+      <div class="note" data-f="progtxt"></div>
+      <div class="bar"><div data-f="bar"></div></div>
+      <div class="stats" data-f="stats"></div>
+      <div class="result" data-f="result" hidden></div>
+      <h3>验证 loss 与训练见过的对数</h3>
+      <div class="chart-box"><canvas data-f="curves"></canvas></div>
+      <p class="note">每条线是一种训练数据量（颜色越深数据越多），横轴是训练已经见过的对数。20 万那条来自尝试 02（同样的 batch 和学习率）。
+        20 万、40 万、80 万每条 10 个点，每点用全部 1,000 对验证集；全量按最终那次训练的要求每 800 对记一次，每次只用 200 对，所以更抖。</p>
+      <h3>训练完时的验证 loss 与数据量</h3>
+      <div class="chart-box"><canvas data-f="final"></canvas></div>
+      <p class="note" data-f="finalnote"></p>
+      <h3>每次训练</h3>
+      <div class="table-wrap"><table class="runs" data-f="table"></table></div>
+      <h3>怎么判断（开跑前定好的规则）</h3>
+      <ul class="rules">
+        <li>比的是每次训练最后一个 checkpoint 在全部 1,000 对验证集上的 loss（离线算）。随机波动沿用尝试 02：三个种子标准差的两倍，0.023。</li>
+        <li>全量这次最后 20% 持平、不回升，并且比 80 万低不到 0.023：它就是最终那次训练。</li>
+        <li>全量比 80 万低 0.023 以上，或者最后一段还在明显下降：再跑全量 × 2 个 epoch。</li>
+        <li>40 万、80 万跑完后各检查一次：训练失败，或者比更小的数据量高 0.023 以上，就挂起后面的任务，先商量。</li>
+      </ul>`;
+    body.dataset.built = "1";
+  }
+  const lastStep = r => (r.curve && r.curve.length) ? r.curve[r.curve.length - 1].step : 0;
+  const seen = r => r.state === "done" ? r.pairs : lastStep(r) * 32;
+  const total = runs.reduce((n, r) => n + r.pairs, 0);
+  let txt;
+  if (d.phase === "local_data") {
+    txt = "正在把数据池复制到两个节点的本地盘" + (d.local && d.local.shards ? `（约 ${d.local.shards} / ${d.local.total} 个包）` : "") + "，之后开始训练。";
+  } else if (running) {
+    txt = `已完成 ${done.length} / ${runs.length} 次训练；正在跑 ${SIZE_LABEL[running.size]}（第 ${lastStep(running).toLocaleString()} / ${running.max_steps.toLocaleString()} 步）。`;
+  } else if (d.phase === "analysis") {
+    txt = "三次训练都已完成，正在做离线分析。";
+  } else if (d.phase === "held") {
+    txt = "检查没有通过，后面的任务已挂起，等商量。";
+  } else if (d.phase === "done") {
+    txt = "三次训练和离线分析都已完成。";
+  } else {
+    txt = `已完成 ${done.length} / ${runs.length} 次训练。`;
+  }
+  body.querySelector('[data-f="progtxt"]').textContent = txt;
+  body.querySelector('[data-f="bar"]').style.width = (100 * runs.reduce((n, r) => n + seen(r), 0) / total) + "%";
+  const speeds = done.map(r => r.pairs_per_s).sort((a, b) => a - b);
+  const stats = [
+    ["已完成", `${done.length} / ${runs.length} 次`],
+    ["正在跑", running ? `${SIZE_LABEL[running.size]}，${(100 * lastStep(running) / running.max_steps).toFixed(0)}%` : "—"],
+    ["纯训练每秒对数", speeds.length ? speeds[Math.floor(speeds.length / 2)].toFixed(1) : "—"],
+    ["网页同步于", ago(d.synced_at)],
+  ];
+  body.querySelector('[data-f="stats"]').innerHTML =
+    stats.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  const result = body.querySelector('[data-f="result"]');
+  result.hidden = !(d.phase === "done" && st.result_note);
+  result.innerHTML = d.phase === "done" && st.result_note ? `<strong>结果：</strong>${esc(st.result_note)}` : "";
+  const all = [d.ref_200k, ...runs].filter(Boolean);
+  drawSizeCurves(st.id, body, all);
+  drawSizeFinal(st.id, body, all);
+  body.querySelector('[data-f="table"]').innerHTML =
+    "<tr><th>训练数据</th><th>步数</th><th>参数更新次数</th><th>状态</th><th>最后的验证 loss</th><th>离线：全部验证集</th><th>纯训练每秒对数</th><th>用时</th></tr>" +
+    all.map(r => {
+      const ref = r === d.ref_200k, fin = ref || r.state === "done";
+      const state = ref ? "尝试 02" : (r.state === "running" ? `训练中（第 ${lastStep(r).toLocaleString()} 步）` : (SIZE_STATE[r.state] || r.state));
+      return `<tr><td>${SIZE_LABEL[r.size]}</td><td>${r.max_steps.toLocaleString()}</td><td>${(r.max_steps / 2).toLocaleString()}</td><td>${state}</td>` +
+        `<td>${fin ? num(r.val_loss) : "—"}</td><td>${r.matched_last != null ? num(r.matched_last) : "—"}</td>` +
+        `<td>${!ref && fin ? r.pairs_per_s.toFixed(1) : "—"}</td><td>${!ref && fin ? fmtDur(r.total_s) : "—"}</td></tr>`;
+    }).join("");
+}
+
+function drawSizeCurves(id, body, all) {
+  const ds = all.map((r, i) => ({
+    label: SIZE_LABEL[r.size], data: (r.curve || []).map(p => ({ x: p.step * 32 / 1000, y: p.val_loss })),
+    borderColor: css(`--b${i + 1}`), backgroundColor: css(`--b${i + 1}`), borderWidth: 2,
+    pointRadius: r.size === "full" ? 0 : 2.5 }));
+  const key = id + "-curves";
+  if (charts[key]) { charts[key].data.datasets.forEach((x, i) => x.data = ds[i].data); charts[key].update(); return; }
+  const opts = baseOpts("训练见过的对数（千）");
+  Object.assign(opts.scales.x, { min: 0, max: 1600 });
+  opts.scales.y.title = { display: true, text: "验证 loss", color: css("--muted") };
+  opts.plugins.tooltip = { callbacks: { label: c => `${c.dataset.label}：${num(c.parsed.y)}（见过 ${Math.round(c.parsed.x)} 千对）` } };
+  charts[key] = new Chart(body.querySelector('[data-f="curves"]'), { type: "line", data: { datasets: ds }, options: opts });
+}
+
+function drawSizeFinal(id, body, all) {
+  const pts = all.filter(r => r.matched_last != null).map(r => ({ x: r.pairs, y: r.matched_last, r }));
+  body.querySelector('[data-f="finalnote"]').textContent = pts.length > 1
+    ? "每个点是一种数据量最后一个 checkpoint 在全部 1,000 对验证集上的 loss（离线算），横轴按对数画。"
+    : "每次训练的离线分析做完后，这里画出各数据量最后的验证 loss；现在只有尝试 02 的 20 万一个点。";
+  const ds = [{ label: "最后的验证 loss", data: pts, borderColor: css("--b3"), backgroundColor: css("--b3"), showLine: true,
+    borderWidth: 2, pointRadius: 5, pointHoverRadius: 7 }];
+  const key = id + "-final";
+  if (charts[key]) { charts[key].data.datasets[0].data = pts; charts[key].update(); return; }
+  const opts = baseOpts("训练数据（对，对数刻度）");
+  Object.assign(opts.scales.x, { type: "logarithmic", min: 150000, max: 2200000,
+    afterBuildTicks: axis => { axis.ticks = [200000, 400000, 800000, 1600000].map(value => ({ value })); } });
+  opts.scales.x.ticks.callback = v => ({ 200000: "20 万", 400000: "40 万", 800000: "80 万", 1600000: "160 万" })[v] || "";
+  opts.scales.y.title = { display: true, text: "验证 loss（全部验证集）", color: css("--muted") };
+  opts.plugins.legend = { display: false };
+  opts.plugins.tooltip = { callbacks: { label: c => `${SIZE_LABEL[c.raw.r.size]}：${num(c.parsed.y)}` } };
+  charts[key] = new Chart(body.querySelector('[data-f="final"]'), { type: "scatter", data: { datasets: ds }, options: opts });
+}
+
 let scrolledToHash = false;
 async function refresh() {
   let stages;
@@ -482,6 +598,12 @@ async function refresh() {
   for (const st of stages) {
     let el = document.getElementById("stage-" + st.id);
     if (!el) { el = stageShell(st); root.appendChild(el); }
+    if (st.kind === "sizes") {
+      let d = null;
+      try { d = await getJSON(st.dir + "sizes.json"); } catch (e) { /* not synced yet */ }
+      renderSizes(st, el, d);
+      continue;
+    }
     if (st.kind === "grid") {
       let g = null;
       try { g = await getJSON(st.dir + "grid.json"); } catch (e) { /* not synced yet */ }
