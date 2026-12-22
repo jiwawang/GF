@@ -80,6 +80,7 @@ table.runs th { color: var(--muted); font-weight: 500; }
 table.runs th:nth-child(4), table.runs td:nth-child(4) { text-align: left; }
 table.runs td.best { font-weight: 700; }
 ul.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+.result { background: var(--chip); border-left: 3px solid var(--accent3); border-radius: 8px; padding: 10px 14px; margin: 0 0 16px; }
 </style>
 </head>
 <body>
@@ -353,6 +354,7 @@ function renderGrid(st, el, g) {
       <div class="note" data-f="progtxt"></div>
       <div class="bar"><div data-f="bar"></div></div>
       <div class="stats" data-f="stats"></div>
+      <div class="result" data-f="result" hidden></div>
       <h3>训练完时的验证 loss 与学习率</h3>
       <div class="chart-box"><canvas data-f="final"></canvas></div>
       <p class="note">每条线是一种有效 batch（颜色越深 batch 越大），点是这个 batch 下每个学习率训练完（第 6,250 步）时
@@ -377,15 +379,22 @@ function renderGrid(st, el, g) {
   const lastPoint = r => (r && r.curve && r.curve.length) ? r.curve[r.curve.length - 1] : null;
   const runStep = lastPoint(running) ? lastPoint(running).step : 0;
   const where = runStep ? `（第 ${runStep.toLocaleString()} / ${maxSteps.toLocaleString()} 步）` : "（还没到第一个记录点）";
-  body.querySelector('[data-f="progtxt"]').textContent = `已完成 ${done.length} / ${g.planned} 次训练` +
-    (running ? `；正在跑 batch ${running.batch}、学习率 ${fmtLR(running.lr)}${running.seed ? `、种子 ${running.seed}` : ""}${where}` : "") +
-    "。另有最多 4 次边界补跑不在其中。";
+  // Runs beyond the three planned learning rates of a batch (seed 0) are the edge extensions.
+  const extra = BATCHES.reduce((n, b) => n + Math.max(0, runs.filter(r => r.batch === b && r.seed === 0).length - 3), 0);
+  body.querySelector('[data-f="progtxt"]').textContent = finished
+    ? `全部 ${done.length} 次训练已完成（计划 ${done.length - extra} 次，另有 ${extra} 次边界补跑）。`
+    : `已完成 ${done.length} / ${g.planned} 次训练` +
+      (running ? `；正在跑 batch ${running.batch}、学习率 ${fmtLR(running.lr)}${running.seed ? `、种子 ${running.seed}` : ""}${where}` : "") +
+      "。另有最多 4 次边界补跑不在其中。";
+  const result = body.querySelector('[data-f="result"]');
+  result.hidden = !(finished && st.result_note);
+  result.innerHTML = finished && st.result_note ? `<strong>结果：</strong>${esc(st.result_note)}` : "";
   body.querySelector('[data-f="bar"]').style.width = (100 * (done.length + (running ? runStep / maxSteps : 0)) / g.planned) + "%";
   const best = done.filter(r => r.seed === 0).sort((a, b) => a.val_loss - b.val_loss)[0];
   const times = done.map(r => r.total_s).sort((a, b) => a - b);
   const stats = [
     ["已完成", `${done.length} / ${g.planned} 次`],
-    ["目前最低的验证 loss", best ? `${num(best.val_loss)}（batch ${best.batch}、${fmtLR(best.lr)}）` : "—"],
+    [finished ? "最低的验证 loss" : "目前最低的验证 loss", best ?`${num(best.val_loss)}（batch ${best.batch}、${fmtLR(best.lr)}）` : "—"],
     ["每次训练用时（中位数）", times.length ? fmtDur(times[Math.floor(times.length / 2)]) : "—"],
     ["网页同步于", ago(g.synced_at)],
   ];
