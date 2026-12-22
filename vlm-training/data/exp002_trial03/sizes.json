@@ -1,7 +1,7 @@
 {
- "synced_at": "2026-12-22T23:04:47+00:00",
- "remote_time": "2026-12-22T23:04:47Z",
- "phase": "local_data",
+ "synced_at": "2026-12-22T23:19:14+00:00",
+ "remote_time": "2026-12-22T23:19:15Z",
+ "phase": "training",
  "local": {
   "shards": 181,
   "total": 181,
@@ -23,6 +23,11 @@
      "step": 2500,
      "train_loss": 1.517742977142334,
      "val_loss": 1.508630274772644
+    },
+    {
+     "step": 3750,
+     "train_loss": 1.4512832145690917,
+     "val_loss": 1.4414586486816405
     }
    ],
    "checkpoints": []
