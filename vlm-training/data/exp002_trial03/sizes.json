@@ -1,7 +1,7 @@
 {
- "synced_at": "2026-12-23T13:30:27+00:00",
- "remote_time": "2026-12-23T13:30:28Z",
- "phase": "training",
+ "synced_at": "2026-12-23T13:40:35+00:00",
+ "remote_time": "2026-12-23T13:40:35Z",
+ "phase": "analysis",
  "local": {
   "shards": 181,
   "total": 181,
@@ -140,7 +140,7 @@
    "size": "full",
    "pairs": 1600000,
    "max_steps": 50000,
-   "state": "running",
+   "state": "done",
    "curve": [
     {
      "step": 25,
@@ -2633,12 +2633,27 @@
      "val_loss": 1.2828134489059448
     },
     {
-     "step": 49800,
-     "train_loss": 1.2363597822189332,
-     "val_loss": 1.2829965782165527
+     "step": 49825,
+     "train_loss": 1.2074029421806336,
+     "val_loss": 1.2833440351486205
+    },
+    {
+     "step": 49925,
+     "train_loss": 1.2589081382751466,
+     "val_loss": 1.2829584646224976
+    },
+    {
+     "step": 50000,
+     "train_loss": 1.2065955734252929,
+     "val_loss": 1.2833843278884887
     }
    ],
-   "checkpoints": []
+   "checkpoints": [],
+   "last_step": 50000,
+   "train_loss": 1.2065955734252929,
+   "val_loss": 1.2833843278884887,
+   "pairs_per_s": 45.02,
+   "total_s": 45337.0
   }
  ],
  "ref_200k": {
