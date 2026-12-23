@@ -1,6 +1,6 @@
 {
- "synced_at": "2026-12-23T13:40:35+00:00",
- "remote_time": "2026-12-23T13:40:35Z",
+ "synced_at": "2026-12-23T13:50:43+00:00",
+ "remote_time": "2026-12-23T13:50:43Z",
  "phase": "analysis",
  "local": {
   "shards": 181,
@@ -65,12 +65,44 @@
      "val_loss": 1.3164631180763244
     }
    ],
-   "checkpoints": [],
+   "checkpoints": [
+    {
+     "step": 2500,
+     "matched": 1.5076179356673691,
+     "shuffled_same_slide": 1.5876650836355317,
+     "shuffled_other_slide": 1.7105199856635207
+    },
+    {
+     "step": 5000,
+     "matched": 1.3975076527490187,
+     "shuffled_same_slide": 1.4932923329180632,
+     "shuffled_other_slide": 1.6355985302780858
+    },
+    {
+     "step": 7500,
+     "matched": 1.3525746757314812,
+     "shuffled_same_slide": 1.4526633162583344,
+     "shuffled_other_slide": 1.6034224689664354
+    },
+    {
+     "step": 10000,
+     "matched": 1.323806718557964,
+     "shuffled_same_slide": 1.4272126662941775,
+     "shuffled_other_slide": 1.5832007215008037
+    },
+    {
+     "step": 12500,
+     "matched": 1.3152851206956073,
+     "shuffled_same_slide": 1.4208590506452736,
+     "shuffled_other_slide": 1.5792621762554608
+    }
+   ],
    "last_step": 12500,
    "train_loss": 1.3167182931900023,
    "val_loss": 1.3164631180763244,
    "pairs_per_s": 44.71,
-   "total_s": 9224.0
+   "total_s": 9224.0,
+   "matched_last": 1.3152851206956073
   },
   {
    "size": "800k",
@@ -129,12 +161,44 @@
      "val_loss": 1.2449843773841858
     }
    ],
-   "checkpoints": [],
+   "checkpoints": [
+    {
+     "step": 5000,
+     "matched": 1.3894298726362795,
+     "shuffled_same_slide": 1.4822007835889037,
+     "shuffled_other_slide": 1.6167903722630383
+    },
+    {
+     "step": 10000,
+     "matched": 1.3203887948335522,
+     "shuffled_same_slide": 1.420689867138282,
+     "shuffled_other_slide": 1.5731782175247233
+    },
+    {
+     "step": 15000,
+     "matched": 1.278514318767058,
+     "shuffled_same_slide": 1.3819808950136945,
+     "shuffled_other_slide": 1.5451111079411077
+    },
+    {
+     "step": 20000,
+     "matched": 1.252402258945338,
+     "shuffled_same_slide": 1.3624118055084777,
+     "shuffled_other_slide": 1.5343949045713365
+    },
+    {
+     "step": 25000,
+     "matched": 1.2440198041424706,
+     "shuffled_same_slide": 1.3546242561420934,
+     "shuffled_other_slide": 1.526789878335334
+    }
+   ],
    "last_step": 25000,
    "train_loss": 1.2504692559242248,
    "val_loss": 1.2449843773841858,
    "pairs_per_s": 45.82,
-   "total_s": 17818.0
+   "total_s": 17818.0,
+   "matched_last": 1.2440198041424706
   },
   {
    "size": "full",
