@@ -1,5 +1,12 @@
 [
  {
+  "id": "stage2_preview",
+  "kind": "stage2",
+  "dir": "data/stage2_preview/",
+  "title": "第二阶段预览：结构化数据 + LoRA（200 张训练图）",
+  "description": "先看一遍端到端的效果，不是调好的设置。Claude 把 240 条 PathGen caption 整理成结构化报告（组织、所见、印象）加 3 个问答：200 张训练图（各来自不同玻片）、40 张验证图（验证集每张玻片 2 张），每张图 4 条单轮记录。从 EXP-002 尝试 02 选出的第一阶段 projector 开始，训练 projector 和 OLMo-2 上的 LoRA（rank 8），学习率 2e-4，有效 batch 16，3 个 epoch，1 张卡。"
+ },
+ {
   "id": "exp002_trial03",
   "kind": "sizes",
   "dir": "data/exp002_trial03/",

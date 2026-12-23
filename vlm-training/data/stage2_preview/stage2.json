@@ -1,0 +1,11 @@
+{
+ "synced_at": "2026-12-23T01:54:42+00:00",
+ "remote_time": "2026-12-23T01:54:42Z",
+ "phase": "queued",
+ "max_steps": 300,
+ "curve": [],
+ "losses": {},
+ "after_step": null,
+ "before_step": null,
+ "images": []
+}

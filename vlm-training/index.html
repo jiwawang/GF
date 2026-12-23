@@ -86,7 +86,7 @@ ul.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; 
 <body>
 <main>
   <h1>病理 VLM 训练</h1>
-  <p class="sub">CONCH 视觉塔 + OLMo-2 1B，PathGen 数据。上面三节是老师布置的 EXP-002（把第一阶段的 projector 训练充分）；
+  <p class="sub">CONCH 视觉塔 + OLMo-2 1B，PathGen 数据。最上面一节是第二阶段的预览；接下来三节是老师布置的 EXP-002（把第一阶段的 projector 训练充分）；
     下面两节是 11 月没有布置的探索实验（分支 <code>exp/pathology-stage1</code>），仅供参考。页面每分钟自动刷新。</p>
   <div id="stages"></div>
   <footer id="foot"></footer>
@@ -589,6 +589,93 @@ function drawSizeFinal(id, body, all) {
   charts[key] = new Chart(body.querySelector('[data-f="final"]'), { type: "scatter", data: { datasets: ds }, options: opts });
 }
 
+// Stage-2 preview: structured data, projector + LoRA, answers before and after.
+const S2_PHASE = { queued: "排队中", training: "训练中", evaluating: "评估中", done: "已完成", failed: "失败" };
+const S2_COND = [["matched", "用对的图"], ["shuffled_same_slide", "换成同一张玻片的另一张图"],
+  ["shuffled_other_slide", "换成别的玻片的图"]];
+function renderStage2(st, el, d) {
+  const badge = el.querySelector('[data-f="badge"]');
+  const body = el.querySelector('[data-f="body"]');
+  if (!d) { badge.textContent = "读不到数据"; badge.className = "badge bad"; return; }
+  badge.textContent = S2_PHASE[d.phase] || d.phase;
+  badge.className = "badge " + (d.phase === "done" ? "done" : d.phase === "failed" ? "bad" : "run");
+  if (!body.dataset.built) {
+    body.innerHTML = `
+      <div class="note" data-f="progtxt"></div>
+      <div class="bar"><div data-f="bar"></div></div>
+      <div class="stats" data-f="stats"></div>
+      <div class="result" data-f="result" hidden></div>
+      <h3>训练 loss 与验证 loss</h3>
+      <div class="chart-box"><canvas data-f="loss"></canvas></div>
+      <p class="note">每 25 步记一次。验证 loss 用全部 160 条验证记录（40 张图，每张 4 个问题）。共 3 个 epoch，每个 epoch 100 步。</p>
+      <h3>模型有没有用上图像</h3>
+      <div class="table-wrap"><table class="runs" data-f="losstable"></table></div>
+      <p class="note">同样的验证问题，比较答案的 loss：一种用对的图，两种把图换掉（换成同一张玻片的另一张图，或换成别的玻片的图）。换图后 loss 升得越多，说明回答越依赖图像。“第二阶段前”是只训过第一阶段的模型。</p>
+      <h3>10 张验证图的回答</h3>
+      <p class="note">每张图 4 个问题：第一个要结构化报告，后三个是问答。参考答案由 Claude 从原来的 caption 整理而来。“第二阶段后”是最后一步的模型，“第二阶段前”是只训过第一阶段的模型。都用贪心解码。</p>
+      <div class="grid" data-f="cards"></div>`;
+    body.dataset.built = "1";
+  }
+  const curve = d.curve || [];
+  const last = curve.length ? curve[curve.length - 1] : null;
+  const txt = { queued: "在等 GPU。公共 GPU 分区排上就开始；排不上的话，等今晚 80 万那次训练结束后在自己的节点上跑。",
+    training: `训练中（第 ${last ? last.step : 0} / ${d.max_steps} 步）。`,
+    evaluating: "训练完了，正在生成回答、算换图前后的 loss。",
+    done: "训练和评估都完成了。", failed: "失败了，在查原因。" }[d.phase] || "";
+  body.querySelector('[data-f="progtxt"]').textContent = txt;
+  const frac = d.phase === "done" || d.phase === "evaluating" ? 1 : (last ? last.step / d.max_steps : 0);
+  body.querySelector('[data-f="bar"]').style.width = (100 * frac) + "%";
+  const stats = [
+    ["阶段", S2_PHASE[d.phase] || d.phase],
+    ["训练步数", `${last ? last.step : 0} / ${d.max_steps}`],
+    ["最后的验证 loss", last ? num(last.val_loss) : "—"],
+    ["网页同步于", ago(d.synced_at)],
+  ];
+  body.querySelector('[data-f="stats"]').innerHTML =
+    stats.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  const result = body.querySelector('[data-f="result"]');
+  result.hidden = !(d.phase === "done" && st.result_note);
+  result.innerHTML = d.phase === "done" && st.result_note ? `<strong>结果：</strong>${esc(st.result_note)}` : "";
+  drawStage2Loss(st.id, body, curve);
+
+  const lastOf = rows => (rows && rows.length) ? rows[rows.length - 1] : null;
+  const before = lastOf((d.losses || {}).before), after = lastOf((d.losses || {}).after);
+  body.querySelector('[data-f="losstable"]').innerHTML = (before || after)
+    ? `<tr><th>图</th><th>第二阶段前</th><th>第二阶段后</th></tr>` + S2_COND.map(([k, label]) =>
+        `<tr><td>${label}</td><td>${before ? num(before[k]) : "—"}</td><td>${after ? num(after[k]) : "—"}</td></tr>`).join("")
+    : `<tr><td>评估完成后显示。</td></tr>`;
+
+  const cards = body.querySelector('[data-f="cards"]');
+  const key = JSON.stringify([d.phase, (d.images || []).length]);
+  if (cards.dataset.key !== key) {
+    cards.dataset.key = key;
+    cards.innerHTML = (d.images || []).length ? d.images.map(img => {
+      const qs = img.questions.map((q, i) => `
+        <div class="lab">${i === 0 ? "结构化报告" : `问题 ${i}`}：${esc(q.question)}</div>
+        <div class="lab">参考答案</div><div class="ref">${esc(q.reference)}</div>
+        <div class="lab">第二阶段后</div><div class="out">${q.after != null ? esc(q.after) : "—"}</div>
+        <details><summary>第二阶段前</summary><div class="base">${q.before != null ? esc(q.before) : "—"}</div></details>`).join("");
+      const epochs = Object.entries(img.report_by_step || {}).map(([step, text]) =>
+        `<div class="lab">第 ${step} 步</div><div class="base">${esc(text)}</div>`).join("");
+      return `<div class="card">${img.thumb ? `<img loading="lazy" src="${st.dir}${img.thumb}" alt="">` : ""}
+        <div class="body"><div class="lab">${esc(img.image)}</div>${qs}
+        ${epochs ? `<details><summary>每个 epoch 末的结构化报告</summary>${epochs}</details>` : ""}</div></div>`;
+    }).join("") : `<div class="empty">评估完成后显示。</div>`;
+  }
+}
+
+function drawStage2Loss(id, body, curve) {
+  const ds = [
+    { label: "训练 loss", data: curve.map(r => ({ x: r.step, y: r.train_loss })), borderColor: css("--accent"), pointRadius: 2, borderWidth: 2 },
+    { label: "验证 loss", data: curve.map(r => ({ x: r.step, y: r.val_loss })), borderColor: css("--accent2"), pointRadius: 2, borderWidth: 2 },
+  ];
+  const key = id + "-loss";
+  if (charts[key]) { charts[key].data.datasets.forEach((x, i) => x.data = ds[i].data); charts[key].update(); return; }
+  const opts = baseOpts("步数");
+  Object.assign(opts.scales.x, { min: 0, max: 300 });
+  charts[key] = new Chart(body.querySelector('[data-f="loss"]'), { type: "line", data: { datasets: ds }, options: opts });
+}
+
 let scrolledToHash = false;
 async function refresh() {
   let stages;
@@ -598,6 +685,12 @@ async function refresh() {
   for (const st of stages) {
     let el = document.getElementById("stage-" + st.id);
     if (!el) { el = stageShell(st); root.appendChild(el); }
+    if (st.kind === "stage2") {
+      let d = null;
+      try { d = await getJSON(st.dir + "stage2.json"); } catch (e) { /* not synced yet */ }
+      renderStage2(st, el, d);
+      continue;
+    }
     if (st.kind === "sizes") {
       let d = null;
       try { d = await getJSON(st.dir + "sizes.json"); } catch (e) { /* not synced yet */ }
