@@ -1,6 +1,6 @@
 {
- "synced_at": "2026-12-23T00:51:09+00:00",
- "remote_time": "2026-12-23T00:51:09Z",
+ "synced_at": "2026-12-23T01:06:16+00:00",
+ "remote_time": "2026-12-23T01:06:16Z",
  "phase": "training",
  "local": {
   "shards": 181,
@@ -12,7 +12,7 @@
    "size": "400k",
    "pairs": 400000,
    "max_steps": 12500,
-   "state": "running",
+   "state": "done",
    "curve": [
     {
      "step": 1250,
@@ -58,15 +58,25 @@
      "step": 11250,
      "train_loss": 1.319123719215393,
      "val_loss": 1.318579378604889
+    },
+    {
+     "step": 12500,
+     "train_loss": 1.3167182931900023,
+     "val_loss": 1.3164631180763244
     }
    ],
-   "checkpoints": []
+   "checkpoints": [],
+   "last_step": 12500,
+   "train_loss": 1.3167182931900023,
+   "val_loss": 1.3164631180763244,
+   "pairs_per_s": 44.71,
+   "total_s": 9224.0
   },
   {
    "size": "800k",
    "pairs": 800000,
    "max_steps": 25000,
-   "state": "queued",
+   "state": "running",
    "curve": [],
    "checkpoints": []
   },
@@ -74,8 +84,64 @@
    "size": "full",
    "pairs": 1600000,
    "max_steps": 50000,
-   "state": "queued",
-   "curve": [],
+   "state": "running",
+   "curve": [
+    {
+     "step": 25,
+     "train_loss": 2.7436492156982424,
+     "val_loss": 2.8053160572052
+    },
+    {
+     "step": 50,
+     "train_loss": 2.5472771453857423,
+     "val_loss": 2.5562016010284423
+    },
+    {
+     "step": 75,
+     "train_loss": 2.466513195037842,
+     "val_loss": 2.4771993923187257
+    },
+    {
+     "step": 100,
+     "train_loss": 2.3807048320770265,
+     "val_loss": 2.416086025238037
+    },
+    {
+     "step": 125,
+     "train_loss": 2.352617416381836,
+     "val_loss": 2.3392932415008545
+    },
+    {
+     "step": 150,
+     "train_loss": 2.2633530044555665,
+     "val_loss": 2.2811744594573975
+    },
+    {
+     "step": 175,
+     "train_loss": 2.238024091720581,
+     "val_loss": 2.2373977375030516
+    },
+    {
+     "step": 200,
+     "train_loss": 2.190862693786621,
+     "val_loss": 2.190989446640015
+    },
+    {
+     "step": 225,
+     "train_loss": 2.1163737630844115,
+     "val_loss": 2.1471767902374266
+    },
+    {
+     "step": 250,
+     "train_loss": 2.0777911615371703,
+     "val_loss": 2.1036654329299926
+    },
+    {
+     "step": 275,
+     "train_loss": 2.089768133163452,
+     "val_loss": 2.078108787536621
+    }
+   ],
    "checkpoints": []
   }
  ],
