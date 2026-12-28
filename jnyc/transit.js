@@ -5,7 +5,7 @@
   const map=L.map('trMap',{scrollWheelZoom:false,zoomSnap:.25}).setView([40.77,-73.96],12)
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map)
   const paths=L.layerGroup().addTo(map), vehicles=L.layerGroup().addTo(map)
-  const dayLines=[['1','7','M60'],['1','A','C','R'],['1','2','3','6','7'],['C','1'],['1','M60']]
+  const dayLines=[['1','7','M60'],['4','A','C','R','7','1'],['1','2','3','6','7'],['C','1'],['1','M60']]
   const colors={'123':'#cf2331','456':'#008054','7':'#8b3498',ACE:'#1659ac',BDFM:'#c34a09',NQRW:'#926700',G:'#54811f',JZ:'#80502a',M60:'#006ca4'}
   const color=l=>colors[l]||Object.entries(colors).find(([k])=>k.includes(l))?.[1]||'#454965'
   const name=id=>station(id)?.[0]||id
@@ -58,7 +58,7 @@
       const inbound=day===0
       $(inbound?'From':'To').value=addPlace('LGA · Terminal B（按实际航站楼调整）',point(inbound?'904417':'904418'))
     }
-    run()
+    run(d.legs[j].rides)
   }
   $('Leg').onchange=loadLeg
   TRIP.days.forEach((d,i)=>{
@@ -75,7 +75,22 @@
     const matches=[...places.keys()].filter(k=>k.toLowerCase().includes(q.toLowerCase()))
     if(q&&matches.length===1){input.value=matches[0];return places.get(matches[0])}
   }
-  function run(){
+  function scheduledRoute(a,b,rides){
+    const steps=[]
+    let from=a
+    for(const [line,start,end] of rides){
+      const r=net.routes.find(p=>p.l===line&&p.s.includes(start)&&p.s.indexOf(end)>p.s.indexOf(start))
+      if(!r)return plan(a,b)
+      const i=r.s.indexOf(start),last=r.s.indexOf(end)
+      const to=point(start)
+      steps.push({from,to,wait:5,min:5+Math.ceil(distance(from,to)/60)})
+      steps.push({r,i,last,min:r.m[last]-r.m[i]})
+      from=point(end)
+    }
+    steps.push({from,to:b,min:Math.ceil(distance(from,b)/60)})
+    return {steps,total:Math.ceil(steps.reduce((sum,s)=>sum+s.min,0))}
+  }
+  function run(ridesForLeg){
     pick=null
     const a=resolve($('From')),b=resolve($('To'))
     const link=$('Google')
@@ -89,7 +104,7 @@
       return
     }
     origin=a;dest=b
-    result=plan(a,b)
+    result=Array.isArray(ridesForLeg)?scheduledRoute(a,b,ridesForLeg):plan(a,b)
     $('Msg').textContent=result?'':'超出地铁和 M60 的规划范围，请用下方 Google 地图查看其他交通方式。'
     const out=$('Steps');out.replaceChildren()
     const rides=result?.steps.filter(s=>s.r)||[]
