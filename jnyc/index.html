@@ -167,6 +167,7 @@ nav.top a:hover { border-color: var(--pink); }
 footer { margin: 70px 0 40px; text-align: center; color: var(--ink-2); font-size: .8rem; line-height: 1.8; }
 footer a { color: var(--ink-2); }
 </style>
+<link rel="stylesheet" href="transit.css">
 </head>
 <body>
 <header class="hero wrap">
@@ -178,6 +179,7 @@ footer a { color: var(--ink-2); }
 
 <nav class="top" aria-label="目录">
   <div class="wrap">
+    <a href="#transit">🚇 实时交通</a>
     <a href="#plan">🗺️ 路线</a>
     <a href="#nye">🎆 跨年夜</a>
     <a href="#fun">🎡 娱乐 &amp; 逛街</a>
@@ -187,6 +189,38 @@ footer a { color: var(--ink-2); }
 </nav>
 
 <main class="wrap">
+  <section id="transit">
+    <div class="trHead"><h2>🚇 现在怎么走</h2><button id="trRefresh">刷新车况</button></div>
+    <div class="trBox">
+      <div id="trDays"></div>
+      <select aria-label="选择行程路段" id="trLeg"></select>
+      <div class="trForm">
+        <label>从<input id="trFrom" list="trPlaces" placeholder="地点或车站" autocomplete="off"></label>
+        <button id="trSwap" title="交换起终点" aria-label="交换起终点">⇅</button>
+        <label>到<input id="trTo" list="trPlaces" placeholder="地点或车站" autocomplete="off"></label>
+        <datalist id="trPlaces"></datalist>
+      </div>
+      <div class="trActions"><button id="trGPS">◎ 我的位置</button><button id="trPickA">地图选起点</button><button id="trPickB">选终点</button><button id="trGo">规划路线</button></div>
+      <div role="status" id="trMsg"></div>
+      <div id="trLines"></div>
+      <div id="trMap" aria-label="实时交通地图"></div>
+      <div id="trStatus" role="status"></div>
+      <div id="trBus" hidden>
+        <a target="_blank" rel="noopener" href="https://bustime.mta.info/?search=M60-SBS">M60-SBS · 打开 MTA Bus Time 看车辆 ↗</a>
+        <details id="trEmbed"><summary>在本页展开官方实时地图</summary>
+          部分浏览器会限制嵌入页面。若出现错误，请点上方链接。
+          <iframe title="M60-SBS 实时公交位置" referrerpolicy="no-referrer"></iframe></details>
+      </div>
+      <div id="trBoard"></div>
+      <div id="trSteps"></div>
+      <a id="trGoogle" target="_blank" rel="noopener noreferrer">在 Google 地图核对换乘与步行导航 ↗</a>
+      <details><summary>线路范围、时间与数据来源</summary>
+        MTA 2026/12/28 工作日代表线路，覆盖纽约主要地铁和 M60-SBS。按预计耗时选路，每次上车预留地铁 5 分钟、公交 8 分钟。虚线为直线步行示意，无法判断河流、街口和站内通道。未计临时改线、节假日、无障碍条件、渡轮及缆车。出发前请核对实际服务。<br>
+        列车图标标在 MTA 报告的当前站或下一站，非精确 GPS。站点预测约每 30 秒刷新。公交位置由官方网页提供。定位仅在点按后使用，跳转导航时会把起终点交给 Google。<br>
+        <a href="https://www.mta.info/developers" target="_blank" rel="noopener">MTA 数据</a> · <a href="https://www.mta.info/" target="_blank" rel="noopener">服务变更</a>
+      </details>
+    </div>
+  </section>
   <section id="plan">
     <h2><span class="emo">🗺️</span>每天的路线</h2>
     <p class="sub">字母是顺序：A → B → C。点行程里的任意一站，会回到地图看它长什么样；🍜 是推荐的吃饭地方；⚠️ 红色和橙色是要少去或要小心的街区，点一下能看数据。</p>
@@ -214,5 +248,10 @@ footer a { color: var(--ink-2); }
 <script src="https://unpkg.com/leaflet-polylinedecorator@1.6.0/dist/leaflet.polylineDecorator.js"></script>
 <script src="data.js?v=3cd6523"></script>
 <script src="app.js"></script>
+<script defer src="network.js"></script>
+<script defer src="pbf.js"></script>
+<script defer src="realtime.js"></script>
+<script defer src="planner.js"></script>
+<script defer src="transit.js"></script>
 </body>
 </html>
