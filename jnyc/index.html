@@ -178,6 +178,7 @@ footer a { color: var(--ink-2); }
 @media(max-width:500px){#mealList:not([hidden]){grid-template-columns:1fr 1fr}#mealList button{font-size:12px;padding:8px 5px;gap:5px}}
 </style>
 <link rel="stylesheet" href="transit.css">
+<link rel="stylesheet" href="walk.css">
 </head>
 <body>
 <header class="hero wrap">
@@ -190,6 +191,7 @@ footer a { color: var(--ink-2); }
 <nav class="top" aria-label="目录">
   <div class="wrap">
     <a href="#transit">🚇 实时交通</a>
+    <a href="#walk" id="walkNav">👣 足迹</a>
     <a href="#plan">🗺️ 路线</a>
     <a href="#nye">🎆 跨年夜</a>
     <a href="#fun">🎡 娱乐 &amp; 逛街</a>
@@ -232,6 +234,30 @@ footer a { color: var(--ink-2); }
       </details>
     </div>
   </section>
+  <section id="walk" aria-labelledby="walkTitle">
+    <h2 id="walkTitle">👣 我的步行足迹</h2>
+    <div class="walkCard">
+      <div class="walkRow"><select id="walkDay" aria-label="纽约日期"></select><span id="walkState">未开始</span></div>
+      <div class="walkStats">
+        <div><strong id="walkKm">0.00</strong>公里</div>
+        <div><strong id="walkTime">00:00</strong>有效轨迹时长</div>
+        <div><strong id="walkCount">0</strong>定位点</div>
+      </div>
+      <div class="walkRow">
+        <button id="walkStart" disabled>开始记录</button>
+        <button id="walkEnd" hidden>结束并保存</button>
+        <button id="walkFit">看全天</button>
+      </div>
+      <p id="walkInfo" role="status">正在读取本机记录…</p>
+      <div id="walkMap" aria-label="实际步行轨迹地图"></div>
+      <div class="walkRow"><label><input type="checkbox" id="walkAwake"> 记录时保持亮屏</label><button id="walkFollow" aria-pressed="true">跟随位置</button></div>
+      <p id="walkPower"></p>
+      <p>请保持本页在前台，锁屏或切换应用可能漏记。乘车前点暂停，下车后继续。公里数为 GPS 估算，蓝点为最后记录处。</p>
+      <div id="walkVisits"></div>
+      <div class="walkRow"><button id="walkExport" disabled>导出 GPX</button><button id="walkDelete" disabled>删除当天记录</button></div>
+      <p>按纽约日期自动保存到此浏览器，轨迹不会发布到网站。清除网站数据或退出无痕模式可能丢失记录。备份文件含精确位置和时间，请妥善保管。底图由 OpenStreetMap 提供。</p>
+    </div>
+  </section>
   <section id="plan">
     <h2><span class="emo">🗺️</span>每天的路线</h2>
     <p class="sub">字母是顺序：A → B → C。点行程里的任意一站，会回到地图看它长什么样；🍜 是推荐的吃饭地方；⚠️ 红色和橙色是要少去或要小心的街区，点一下能看数据。</p>
@@ -261,6 +287,7 @@ footer a { color: var(--ink-2); }
 <script src="https://unpkg.com/leaflet-polylinedecorator@1.6.0/dist/leaflet.polylineDecorator.js"></script>
 <script src="data.js?v=meal29"></script>
 <script src="app.js?v=meal29"></script>
+<script defer src="walk.js"></script>
 <script defer src="network.js"></script>
 <script defer src="pbf.js"></script>
 <script defer src="realtime.js"></script>
