@@ -129,6 +129,68 @@
     setTimeout(after, far ? 450 : 0);
   }
 
+  // Day 2 meals stay separate from the walking itinerary and its transfer indices.
+  var mealLayer = L.layerGroup(), mealList = document.getElementById("mealList");
+  var mealBar = document.getElementById("meals29");
+  var meals = [
+    ["07:45","早餐","Broadway Bagel","2658 Broadway",40.797415,-73.969181,"培根鸡蛋贝果配咖啡，吃完往东走去中央公园。","$8–12"],
+    ["12:35","午餐","Los Tacos No.1 · Tribeca","136 Church St",40.714324,-74.008639,"烤猪肉、牛肉、鸡肉玉米饼。从 Oculus 向北走，和 Eataly 二选一。","$13–18"],
+    ["12:35","午餐备选","Eataly Downtown","101 Liberty St · 4 World Trade Center",40.71032,-74.011925,"想在室内休息就来这里，选罗马式切片披萨或意式三明治。","按现场菜单"],
+    ["14:45","加餐可选","Front Street Pizza","80 Front St, Brooklyn",40.702319,-73.989432,"拍完 DUMBO 经典机位再来，点一片披萨，接着走去旋转木马。","$5–8"],
+    ["17:20","晚饭","潭头王记 · Shu Jiao Fu Zhou","295 Grand St",40.717411,-73.992083,"花生酱拌面配鱼丸汤或饺子，备点现金。","$8–12"],
+    ["18:10","饮料待确认","蜜雪冰城 · Canal St","266 Canal St",40.718598,-74.001244,"原计划路口，尚未核实这家店是否营业。路过没看到就直接坐 R 线。","$5–7"],
+    ["19:55","夜宵可选","The Halal Guys","W 53rd St & 6th Ave",40.76168,-73.9792,"看完圣诞树后往西北走，点鸡肉牛肉双拼饭，红酱少放。加餐请给后续行程多留 25 分钟。","$10–15"],
+    ["晚间","饮料备选","蜜雪冰城 · 中城","805 8th Ave",40.761601,-73.987085,"若看完圣诞树从 50 St 提前返程，可绕到第八大道买饮料。","$5–7"]
+  ];
+  var mealPins = [];
+  meals.forEach(function (item, i) {
+    var n = i + 1, label = item[0] + " · " + item[1], xy = [item[4],item[5]];
+    var optional = /选|确认/.test(item[1]);
+    var badge = '<span class="mealBadge' + (optional ? ' alt' : '') + '">' + n + '</span>';
+    var icon = L.divIcon({className:"mealMarker",html:badge,iconSize:[28,28],iconAnchor:[14,34],popupAnchor:[0,-32]});
+    var url = "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=" + xy.join(",");
+    var html = '<div class="pop"><div class="pb"><span class="pt">' + esc(label) + '</span><b>' + esc(item[2]) +
+      '</b><span class="pn">' + esc(item[3]) + '</span><span class="pn">' + esc(item[6]) + '</span><span class="pn">预算 · ' +
+      esc(item[7]) + '</span><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">步行导航 ↗</a></div></div>';
+    var m = L.marker(xy,{icon:icon,title:label+" "+item[2],zIndexOffset:1600}).bindPopup(html,{maxWidth:235,autoPanPadding:[24,30]}).addTo(mealLayer);
+    mealPins.push({marker:m,xy:xy,line:L.polyline([],{color:"#96450c",weight:1.5,interactive:false}).addTo(mealLayer)});
+    var b = el("button",{type:"button"},badge+'<span><small>'+esc(label)+'</small>'+esc(item[2])+'</span>');
+    b.onclick = function(){
+      if (foodBtn.getAttribute("aria-pressed") !== "true") foodBtn.click();
+      toMap(function(){map.setView(xy,17,{animate:false});m.openPopup();});
+    };
+    mealList.appendChild(b);
+  });
+  function spreadMeals(){
+    if (!map.hasLayer(mealLayer) || map.getZoom()==null) return;
+    var used=[];
+    mealPins.forEach(function(p){
+      var original=map.latLngToLayerPoint(p.xy), pos=original;
+      var offsets=[[0,0],[-32,0],[32,0],[0,34],[0,-34],[-40,32],[40,-32],[-64,0],[64,0]];
+      for(var j=0;j<offsets.length;j++){
+        pos=original.add(offsets[j]);
+        if(!used.some(function(q){return q.distanceTo(pos)<31;})) break;
+      }
+      used.push(pos);
+      var coord=j===0?p.xy:map.layerPointToLatLng(pos);
+      p.marker.setLatLng(coord);
+      p.line.setLatLngs(j===0?[]:[p.xy,coord]);
+    });
+  }
+  map.on("zoomend",spreadMeals);
+  function showMeals(){
+    var visible = current === "all" || current === "d2";
+    mealBar.hidden = mealList.hidden = !visible;
+    if (visible && foodBtn.getAttribute("aria-pressed")==="true") mealLayer.addTo(map);
+    else map.removeLayer(mealLayer);
+    spreadMeals();
+  }
+  mealBar.querySelector("button").onclick=function(){
+    show("d2",false);
+    if(foodBtn.getAttribute("aria-pressed")!=="true")foodBtn.click();
+    mealBar.scrollIntoView({block:"start"});
+  };
+
   /* tabs */
   var tabs = document.getElementById("tabs"), tabBtns = [], current = "all";
   function addTab(id, label, color) {
@@ -144,6 +206,7 @@
     var on = foodBtn.getAttribute("aria-pressed") !== "true";
     foodBtn.setAttribute("aria-pressed", on ? "true" : "false");
     if (on) foodLayer.addTo(map); else map.removeLayer(foodLayer);
+    showMeals();
   });
   tabs.appendChild(foodBtn);
   var legendSafe = document.getElementById("legend-safe");
@@ -168,6 +231,7 @@
 
   function show(id, user) {
     current = id;
+    showMeals();
     tabBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false"); });
     T.days.forEach(function (d) {
       var on = id === "all" || id === d.id;
@@ -177,7 +241,7 @@
       if (card) card.style.display = on ? "" : "none";
     });
     var b = id === "all" ? allBounds : boundsByDay[id];
-    if (b && b.isValid()) map.fitBounds(b, { padding: [24, 24], maxZoom: 15 });
+    if (b && b.isValid()) map.fitBounds(b, { padding: [42, 42], maxZoom: 15 });
     if (user) {
       try { history.replaceState(null, "", id === "all" ? location.pathname : "#" + id); } catch (e) {}
       var first = document.getElementById(id === "all" ? "days" : "day-" + id);
@@ -308,7 +372,7 @@
 
   /* initial view */
   var start = (location.hash || "").slice(1);
-  var startId = layers[start] ? start : "all";
+  var startId = start === "meals29" ? "d2" : layers[start] ? start : "all";
   show(startId, false);
-  window.addEventListener("load", function () { setNavVar(); map.invalidateSize(); show(startId, false); });
+  window.addEventListener("load", function () { setNavVar(); map.invalidateSize(); if(location.hash==="#meals29" && !mapEl.querySelector(".leaflet-popup")) mealBar.scrollIntoView(); });
 })();

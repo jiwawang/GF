@@ -166,6 +166,16 @@ nav.top a:hover { border-color: var(--pink); }
 
 footer { margin: 70px 0 40px; text-align: center; color: var(--ink-2); font-size: .8rem; line-height: 1.8; }
 footer a { color: var(--ink-2); }
+#meals29{scroll-margin-top:76px;font-size:13px;color:var(--ink-2);padding:0 0 10px}
+#mealList:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:7px;margin:12px 0}
+#mealList button,#meals29 button{background:white;border:1px solid #ecd5bc;color:var(--ink);font:700 14px/1.4 var(--body);cursor:pointer;padding:9px 10px;border-radius:13px;text-align:left}
+#mealList button{display:flex;gap:9px;align-items:center}
+#mealList button:hover,#meals29 button:hover{border-color:#b04b11}
+#mealList small{display:block;color:#904617}
+.mealBadge{display:grid;place-items:center;flex:none;width:28px;height:28px;background:#9a3509;color:white;font:900 15px/1 var(--body);border:2px solid white;border-radius:50%;box-shadow:0 1px 5px #0003}
+.mealBadge.alt{background:#ffe5aa;color:#713608;border-color:#a85117}
+.mealMarker:after{content:"";display:block;margin:auto;width:0;border:5px solid transparent;border-top:7px solid #9a3509}
+@media(max-width:500px){#mealList:not([hidden]){grid-template-columns:1fr 1fr}#mealList button{font-size:12px;padding:8px 5px;gap:5px}}
 </style>
 <link rel="stylesheet" href="transit.css">
 </head>
@@ -183,6 +193,7 @@ footer a { color: var(--ink-2); }
     <a href="#plan">🗺️ 路线</a>
     <a href="#nye">🎆 跨年夜</a>
     <a href="#fun">🎡 娱乐 &amp; 逛街</a>
+    <a href="#meals29" onclick="document.querySelector('#meals29 button').click()">🍽 29 日餐饮</a>
     <a href="#food">🍜 吃什么</a>
     <a href="#tips">🧣 小贴士</a>
   </div>
@@ -224,7 +235,9 @@ footer a { color: var(--ink-2); }
   <section id="plan">
     <h2><span class="emo">🗺️</span>每天的路线</h2>
     <p class="sub">字母是顺序：A → B → C。点行程里的任意一站，会回到地图看它长什么样；🍜 是推荐的吃饭地方；⚠️ 红色和橙色是要少去或要小心的街区，点一下能看数据。</p>
+    <div id="meals29"><button type="button">🍽 12/29 餐饮全览</button> 深色为正餐，浅色为备选或待确认。点下方店名放大地图。</div>
     <div id="map" role="region" aria-label="路线地图"></div>
+    <div id="mealList" aria-label="12 月 29 日餐饮定位"></div>
     <div class="legend">
       <span><i></i>步行</span>
       <span><i class="dash"></i>地铁 / 渡轮 / 公交</span>
@@ -246,8 +259,8 @@ footer a { color: var(--ink-2); }
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-polylinedecorator@1.6.0/dist/leaflet.polylineDecorator.js"></script>
-<script src="data.js?v=1229walk2"></script>
-<script src="app.js"></script>
+<script src="data.js?v=meal29"></script>
+<script src="app.js?v=meal29"></script>
 <script defer src="network.js"></script>
 <script defer src="pbf.js"></script>
 <script defer src="realtime.js"></script>
