@@ -5,7 +5,7 @@
   const map=L.map('trMap',{scrollWheelZoom:false,zoomSnap:.25}).setView([40.77,-73.96],12)
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map)
   const paths=L.layerGroup().addTo(map), vehicles=L.layerGroup().addTo(map)
-  const dayLines=[['1','7','M60'],['4','A','C','R','7','1'],['1','2','3','6','7'],['C','1'],['1','M60']]
+  const dayLines=[['1','7','M60'],['4','A','C','R','7','1'],['1','F','E','B','D','M'],['C','1'],['1','M60']]
   const colors={'123':'#cf2331','456':'#008054','7':'#8b3498',ACE:'#1659ac',BDFM:'#c34a09',NQRW:'#926700',G:'#54811f',JZ:'#80502a',M60:'#006ca4'}
   const color=l=>colors[l]||Object.entries(colors).find(([k])=>k.includes(l))?.[1]||'#454965'
   const name=id=>station(id)?.[0]||id
