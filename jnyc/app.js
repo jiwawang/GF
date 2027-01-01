@@ -372,7 +372,7 @@
 
   /* initial view */
   var start = (location.hash || "").slice(1);
-  var startId = start === "meals29" ? "d2" : layers[start] ? start : "all";
+  var startId = start === "day-d5" ? "d5" : start === "meals29" ? "d2" : layers[start] ? start : "all";
   show(startId, false);
   window.addEventListener("load", function () { setNavVar(); map.invalidateSize(); if(location.hash==="#meals29" && !mapEl.querySelector(".leaflet-popup")) mealBar.scrollIntoView(); });
 })();

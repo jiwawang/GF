@@ -192,6 +192,7 @@ footer a { color: var(--ink-2); }
   <div class="wrap">
     <a href="#transit">🚇 实时交通</a>
     <a href="#walk" id="walkNav">👣 足迹</a>
+    <a href="#day-d5" onclick="document.querySelector('#tabs [data-id=d5]').click()">✈️ 元旦返程</a>
     <a href="#plan">🗺️ 路线</a>
     <a href="#nye">🎆 跨年夜</a>
     <a href="#fun">🎡 娱乐 &amp; 逛街</a>
@@ -228,7 +229,7 @@ footer a { color: var(--ink-2); }
       <div id="trSteps"></div>
       <a id="trGoogle" target="_blank" rel="noopener noreferrer">在 Google 地图核对换乘与步行导航 ↗</a>
       <details><summary>线路范围、时间与数据来源</summary>
-        MTA 2026/12/28 工作日代表线路，覆盖纽约主要地铁和 M60-SBS。按预计耗时选路，每次上车预留地铁 5 分钟、公交 8 分钟。虚线为直线步行示意，无法判断河流、街口和站内通道。未计临时改线、节假日、无障碍条件、渡轮及缆车。出发前请核对实际服务。<br>
+        MTA 代表线路，覆盖纽约主要地铁、M60-SBS 和往机场的 Q70-SBS。按预计耗时选路，每次上车预留地铁 5 分钟、公交 8 分钟。虚线为直线步行示意，无法判断河流、街口和站内通道。未计临时改线、节假日、无障碍条件、渡轮及缆车。出发前请核对实际服务。<br>
         列车图标标在 MTA 报告的当前站或下一站，非精确 GPS。站点预测约每 30 秒刷新。公交位置由官方网页提供。定位仅在点按后使用，跳转导航时会把起终点交给 Google。<br>
         <a href="https://www.mta.info/developers" target="_blank" rel="noopener">MTA 数据</a> · <a href="https://www.mta.info/" target="_blank" rel="noopener">服务变更</a>
       </details>
@@ -285,13 +286,13 @@ footer a { color: var(--ink-2); }
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-polylinedecorator@1.6.0/dist/leaflet.polylineDecorator.js"></script>
-<script src="data.js?v=dec30am"></script>
-<script src="app.js?v=meal29"></script>
+<script src="data.js?v=jan1lga"></script>
+<script src="app.js?v=jan1lga"></script>
 <script defer src="walk.js"></script>
-<script defer src="network.js"></script>
+<script defer src="network.js?v=jan1lga"></script>
 <script defer src="pbf.js"></script>
 <script defer src="realtime.js"></script>
-<script defer src="planner.js"></script>
-<script defer src="transit.js?v=dec30am"></script>
+<script defer src="planner.js?v=jan1lga"></script>
+<script defer src="transit.js?v=jan1lga"></script>
 </body>
 </html>

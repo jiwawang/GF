@@ -5,8 +5,9 @@
   const map=L.map('trMap',{scrollWheelZoom:false,zoomSnap:.25}).setView([40.77,-73.96],12)
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map)
   const paths=L.layerGroup().addTo(map), vehicles=L.layerGroup().addTo(map)
-  const dayLines=[['1','7','M60'],['4','A','C','R','7','1'],['1','F','E','B','D','M'],['C','1'],['1','M60']]
-  const colors={'123':'#cf2331','456':'#008054','7':'#8b3498',ACE:'#1659ac',BDFM:'#c34a09',NQRW:'#926700',G:'#54811f',JZ:'#80502a',M60:'#006ca4'}
+  const dayLines=[['1','7','M60'],['4','A','C','R','7','1'],['1','F','E','B','D','M'],['C','1'],['1','D','6','7','Q70']]
+  const busName = {M60:'M60-SBS',Q70:'Q70-SBS'}
+  const colors={'123':'#cf2331','456':'#008054','7':'#8b3498',ACE:'#1659ac',BDFM:'#c34a09',NQRW:'#926700',G:'#54811f',JZ:'#80502a',M60:'#006ca4',Q70:'#006ca4'}
   const color=l=>colors[l]||Object.entries(colors).find(([k])=>k.includes(l))?.[1]||'#454965'
   const name=id=>station(id)?.[0]||id
   const coords=s=>[s.lat,s.lon]
@@ -44,7 +45,7 @@
     d.legs.forEach((l,j)=>{
       if(!['subway','bus'].includes(l.mode))return
       const a=d.stops[j],b=d.stops[j+1]
-      sel.add(new Option(a.t+'　'+a.name+' → '+b.name,j))
+      sel.add(new Option((l.depart||a.t)+'　'+a.name+' → '+b.name,j))
       if(i===today&&a.t<=now.hour+':'+now.minute)sel.value=j
     })
     if(leg!=null)sel.value=leg
@@ -54,7 +55,7 @@
     const d=TRIP.days[day],j=+$('Leg').value
     $('From').value=stopLabel(d.stops[j])
     $('To').value=stopLabel(d.stops[j+1])
-    if(d.legs[j].mode==='bus'){
+    if(d.legs[j].mode==='bus'&&!d.legs[j].rides){
       const inbound=day===0
       $(inbound?'From':'To').value=addPlace('LGA · Terminal B（按实际航站楼调整）',point(inbound?'904417':'904418'))
     }
@@ -83,7 +84,8 @@
       if(!r)return plan(a,b)
       const i=r.s.indexOf(start),last=r.s.indexOf(end)
       const to=point(start)
-      steps.push({from,to,wait:5,min:5+Math.ceil(distance(from,to)/60)})
+      const wait=busName[line]?8:5
+      steps.push({from,to,wait,min:wait+Math.ceil(distance(from,to)/60)})
       steps.push({r,i,last,min:r.m[last]-r.m[i]})
       from=point(end)
     }
@@ -105,7 +107,7 @@
     }
     origin=a;dest=b
     result=Array.isArray(ridesForLeg)?scheduledRoute(a,b,ridesForLeg):plan(a,b)
-    $('Msg').textContent=result?'':'超出地铁和 M60 的规划范围，请用下方 Google 地图查看其他交通方式。'
+    $('Msg').textContent=result?'':'超出地铁、M60 和 Q70 的规划范围，请用下方 Google 地图查看其他交通方式。'
     const out=$('Steps');out.replaceChildren()
     const rides=result?.steps.filter(s=>s.r)||[]
     if(result){
@@ -120,6 +122,7 @@
           write(out,'往 '+s.r.h+' · 车程约 '+Math.ceil(s.min)+' 分钟')
         }
       }
+      if(Array.isArray(ridesForLeg)&&rides.some(s=>s.r.l==='Q70'))write(out,'12:50 从 Malii 出发，14:30 目标抵达 C 航站楼。74 St 换免费 Q70-SBS，跟黄色飞机标志，站号 551576。元旦按周日班次，请预留换乘和堵车时间。','p')
       write(out,'含估算候车时间。步行虚线不代表可通行道路，请核对当日服务与步行导航。','small')
     }
     active=[...new Set([...rides.map(s=>s.r.l),...dayLines[day]])]
@@ -160,7 +163,7 @@
   function showStop(l,id){
     selection={l,id}
     render()
-    if(l==='M60'){
+    if(busName[l]){
       $('Board').replaceChildren()
       write($('Board'),name(id)+' · 站号 '+id,'strong')
       const a=write($('Board'),'查本站实时公交 ↗','a')
@@ -183,7 +186,7 @@
     focus=line;selection=null;revision++
     paths.clearLayers();vehicles.clearLayers();$('Lines').replaceChildren()
     for(const l of ['',...active]){
-      const b=button($('Lines'),l==='M60'?'M60-SBS':l||'本段路线',()=>view(l))
+      const b=button($('Lines'),busName[l]||l||'本段路线',()=>view(l))
       if(l){b.className='routeBadge';b.style.setProperty('--route',color(l))}
       b.setAttribute('aria-pressed',l===focus)
     }
@@ -192,9 +195,9 @@
     if(focus){
       for(const r of net.routes.filter(r=>r.l===focus))pts.push(...draw(r,0,r.s.length-1))
       const first=rides.find(s=>s.r.l===focus)
-      const id=boarding||first?.r.s[first.i]||net.routes.filter(r=>r.l===focus).flatMap(r=>r.s).sort((a,b)=>distance(origin,point(a))-distance(origin,point(b)))[0]
+      const id=boarding||first?.r.s[first.i]||(focus==='Q70'?'551576':null)||net.routes.filter(r=>r.l===focus).flatMap(r=>r.s).sort((a,b)=>distance(origin,point(a))-distance(origin,point(b)))[0]
       if(id)selection={l:focus,id}
-      if(focus==='M60'){
+      if(busName[focus]){
         const branch=net.routes.find(r=>r.l===focus&&r.s.includes(id))
         if(branch){
           const stop=id
@@ -212,10 +215,19 @@
       if(rides.length)selection={l:rides[0].r.l,id:rides[0].r.s[rides[0].i]}
     }
     if(pts.length)map.fitBounds(pts,{padding:[24,24],maxZoom:16,animate:false})
-    $('Bus').hidden=!(focus==='M60'||(!focus&&rides.some(s=>s.r.l==='M60')))
-    const frame=$('Bus').querySelector('iframe')
-    if($('Bus').hidden)$('Embed').open=false
-    if($('Bus').hidden)frame.removeAttribute('src')
+    const bus=busName[focus||rides.find(s=>busName[s.r.l])?.r.l]
+    const panel=$('Bus'), link=panel.querySelector('a'), frame=panel.querySelector('iframe')
+    panel.hidden=!bus
+    if(!bus||bus!==panel.dataset.line){
+      $('Embed').open=false
+      frame.removeAttribute('src')
+    }
+    panel.dataset.line=bus||''
+    if(bus){
+      link.href='https://bustime.mta.info/?search='+bus
+      link.textContent=bus+' · 打开 MTA Bus Time 看车辆 ↗'
+      frame.title=bus+' 实时公交位置'
+    }
     refresh()
   }
   const cache=new Map(),pending=new Map()
@@ -239,7 +251,7 @@
     const rev=++revision
     const feeds=[...new Set(shown().map(group).filter(g=>g!==undefined))]
     render()
-    if(!feeds.length){if(selection?.l==='M60')showStop('M60',selection.id);return}
+    if(!feeds.length){if(busName[selection?.l])showStop(selection.l,selection.id);return}
     if(!feeds.some(g=>cache.has(g)))$('Status').textContent='正在向 MTA 获取列车位置…'
     await Promise.all(feeds.map(g=>fetchGroup(g,force)))
     if(rev===revision)render()
@@ -250,7 +262,7 @@
     const now=Date.now()/1000
     let count=0,times=[],missing=[]
     for(const l of shown()){
-      if(l==='M60')continue
+      if(busName[l])continue
       const data=cache.get(group(l))
       if(!data?.time||Math.abs(now-data.time)>150){missing.push(l);continue}
       times.push(data.time)
@@ -289,15 +301,15 @@
   }
   $('Embed').ontoggle=()=>{
     const f=$('Bus').querySelector('iframe')
-    if($('Embed').open)f.src='https://bustime.mta.info/?search=M60-SBS'
+    if($('Embed').open)f.src=$('Bus').querySelector('a').href
     else f.removeAttribute('src')
   }
   $('Refresh').onclick=()=>{
-    if($('Embed').open)$('Bus').querySelector('iframe').src='https://bustime.mta.info/?search=M60-SBS'
+    if($('Embed').open)$('Bus').querySelector('iframe').src=$('Bus').querySelector('a').href
     refresh(true)
   }
   setInterval(()=>{if(!document.hidden)refresh(true)},30000)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)})
-  const requested=TRIP.days.findIndex(d=>'#'+d.id===location.hash)
+  const requested=TRIP.days.findIndex(d=>['#'+d.id,'#day-'+d.id].includes(location.hash))
   setDay(requested>=0?requested:Math.max(0,today))
 })()

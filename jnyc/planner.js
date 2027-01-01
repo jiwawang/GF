@@ -19,7 +19,8 @@ window.nycPlanner = function({stations,routes}) {
     function board(j,xy,k){
       const v=stops[k], meters=distance(xy,v.xy)
       if(meters>(j<0?1400:420))return
-      const wait=v.r.l==='M60'?8:5
+      if(v.id==='904246' && v.r.l==='Q70')return // drop-off only
+      const wait=['M60','Q70'].includes(v.r.l)?8:5
       relax(j,k,{from:xy,to:v.xy,wait,min:walk(xy,v.xy)+wait})
     }
     stops.forEach((_,k)=>board(-1,a,k))
